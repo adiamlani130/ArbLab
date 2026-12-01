@@ -1,11 +1,11 @@
 # Forward test report
 
-Updated 2026-11-29 20:09 UTC. 5 hypotheses registered. Bets count only if decided after registration; returns are per $1 staked after fees, averaged per event. A breakthrough needs 100+ events, a profit, and a false-discovery-corrected p-value at q = 0.05 across all 5 hypotheses.
+Updated 2026-12-01 01:04 UTC. 5 hypotheses registered. Bets count only if decided after registration; returns are per $1 staked after fees, averaged per event. A breakthrough needs 100+ events, a profit, and a false-discovery-corrected p-value at q = 0.05 across all 5 hypotheses.
 
 | Verdict | Hypothesis | Domain | Registered | Events | Return | t |
 |---|---|---|---|---:|---:|---:|
-| no edge yet | Before the start, buy the favorite priced 70-90c (`pregame_favorite_70_90`) | games | 2026-11-26 | 89 | -5.3% | -0.89 |
-| too early | Outside sports: buy NO at 60-70c the day before the event (`nonsports_no_60_70`) | markets | 2026-11-26 | 2 | +30.6% | +0.23 |
+| too early | Outside sports: buy NO at 60-70c the day before the event (`nonsports_no_60_70`) | markets | 2026-11-26 | 3 | +71.1% | +0.81 |
 | too early | Mentions: buy NO at 40-60c the day before the event (`mentions_no_40_60`) | markets | 2026-11-26 | 0 | +0.0% | +0.00 |
-| too early | NBA 4th quarter: buy the team priced 60-80c (`nba_q4_price_60_80`) | games | 2026-11-26 | 10 | -28.3% | -1.12 |
-| failing | Late in any game, buy the team priced 85-95c (`late_favorite_85_95`) | games | 2026-11-26 | 207 | -4.3% | -1.61 |
+| too early | NBA 4th quarter: buy the team priced 60-80c (`nba_q4_price_60_80`) | games | 2026-11-26 | 18 | -11.7% | -0.64 |
+| failing | Before the start, buy the favorite priced 70-90c (`pregame_favorite_70_90`) | games | 2026-11-26 | 114 | -1.8% | -0.35 |
+| failing | Late in any game, buy the team priced 85-95c (`late_favorite_85_95`) | games | 2026-11-26 | 251 | -4.0% | -1.67 |
