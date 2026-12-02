@@ -3,16 +3,16 @@
  "hypotheses": 5,
  "rows": [
   {
-   "bets": 251,
+   "bets": 316,
    "domain": "games",
    "id": "late_favorite_85_95",
-   "n": 251,
-   "p": 0.9527,
+   "n": 316,
+   "p": 0.8597,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.0404,
+   "roi": -0.0224,
    "status": "live",
-   "t": -1.67,
+   "t": -1.08,
    "title": "Late in any game, buy the team priced 85-95c",
    "verdict": "failing"
   },
@@ -31,47 +31,47 @@
    "verdict": "too early"
   },
   {
-   "bets": 18,
+   "bets": 30,
    "domain": "games",
    "id": "nba_q4_price_60_80",
-   "n": 18,
-   "p": 0.7404,
+   "n": 30,
+   "p": 0.8558,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.1167,
+   "roi": -0.137,
    "status": "live",
-   "t": -0.64,
+   "t": -1.06,
    "title": "NBA 4th quarter: buy the team priced 60-80c",
-   "verdict": "too early"
+   "verdict": "no edge yet"
   },
   {
-   "bets": 3,
+   "bets": 4,
    "domain": "markets",
    "id": "nonsports_no_60_70",
-   "n": 3,
-   "p": 0.2092,
+   "n": 4,
+   "p": 0.0702,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": 0.7113,
+   "roi": 1.0293,
    "status": "live",
-   "t": 0.81,
+   "t": 1.47,
    "title": "Outside sports: buy NO at 60-70c the day before the event",
    "verdict": "too early"
   },
   {
-   "bets": 114,
+   "bets": 141,
    "domain": "games",
    "id": "pregame_favorite_70_90",
-   "n": 114,
-   "p": 0.6384,
+   "n": 141,
+   "p": 0.8103,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.0178,
+   "roi": -0.0405,
    "status": "live",
-   "t": -0.35,
+   "t": -0.88,
    "title": "Before the start, buy the favorite priced 70-90c",
    "verdict": "failing"
   }
  ],
- "updated": "2026-12-01 01:04 UTC"
+ "updated": "2026-12-02 10:00 UTC"
 }
