@@ -11,6 +11,7 @@
     { group: "Results" },
     { href: "findings.html", label: "Strategy search" },
     { href: "zoo.html", label: "Strategy zoo" },
+    { href: "forward.html", label: "Forward test" },
   ];
   const here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

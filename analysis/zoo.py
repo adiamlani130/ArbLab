@@ -129,7 +129,12 @@ def run_family(markets, fn):
     return trades
 
 def days_left(m, k):
-    return None if not m["sched"] else (m["sched"] - m["T"][k]) / 86400
+    """Days from quote k to the end of the event's date (from the ticker, fixed at listing). Markets without a dated
+    ticker fall back to Kalshi's expected expiration, which can be later than the real event but is never the
+    actual close."""
+    d = event_day(m.get("event"))
+    end = d + 86400 if d else m["sched"]
+    return None if not end else (end - m["T"][k]) / 86400
 
 FAMILIES_A = {}
 def fam(name, desc, grid):
