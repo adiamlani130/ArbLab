@@ -41,7 +41,7 @@ def lock_pairs(rungs, q, t):
 
 def main():
     idx = json.load(open(os.path.join(LC, "index.json")))
-    res = dict(ladders=0, rungs=0, hours=0, spotted=0, executable=0, events_with_lock=0, profit=[], bad_payoff=0,
+    res = dict(ladders=0, rungs=0, hours=0, pair_hours=0, gross_gap=Counter(), spotted=0, executable=0, events_with_lock=0, profit=[], bad_payoff=0,
                by_series=Counter(), by_cat=Counter(), examples=[])
     for l in idx:
         path = os.path.join(LC, (l["event"] + "_" + l["dir"]).replace("/", "~") + ".json")
@@ -53,6 +53,15 @@ def main():
         q = {r["ticker"]: {t: (b, a) for t, b, a in raw[r["ticker"]]} for r in rungs}
         hours = sorted({t for r in rungs for t in q[r["ticker"]]})
         res["hours"] += len(hours)
+        for t in hours:                                  # how close did any pair come, before fees?
+            for i, lo in enumerate(rungs):
+                for hi in rungs[i + 1:]:
+                    if hi["strike"] == lo["strike"]: continue
+                    big, small = (lo, hi) if lo["dir"] == "up" else (hi, lo)
+                    A, B = q[big["ticker"]].get(t), q[small["ticker"]].get(t)
+                    if not A or not B or None in A or None in B or not (0 < A[1] - A[0] <= 20 and 0 < B[1] - B[0] <= 20): continue
+                    g = B[0] - A[1]                      # > 0: the smaller event bids above the bigger one's ask
+                    res["pair_hours"] += 1; res["gross_gap"][max(-5, min(5, g))] += 1
         got = False
         for h0, h1 in zip(hours, hours[1:]):
             if h1 - h0 > 3600: continue                                  # next hour's quotes must exist
@@ -75,6 +84,7 @@ def main():
                                  over_1=sum(p >= 1 for p in pr), over_5=sum(p >= 5 for p in pr))
     res["by_series"] = res["by_series"].most_common(15); res["by_cat"] = res["by_cat"].most_common()
     del res["profit"]
+    res["gross_gap"] = {str(k): v for k, v in sorted(res["gross_gap"].items())}      # cents; -5 means -5 or less
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
     json.dump(res, open(os.path.join(ROOT, "results", "ladders.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if k != "examples"}, indent=1))
