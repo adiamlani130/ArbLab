@@ -4,7 +4,7 @@ last days of trading, for the ladder-consistency test (analysis/ladders.py). No 
     python scripts/pull_ladders.py          # about 20-30 minutes
 
 A ladder is an event with 3+ markets of strike_type greater/greater_or_equal (or less/less_or_equal) and a numeric
-strike. Series are listed in full, then events are sampled at random (seed 5, at most PER_SERIES per series), never
+strike. Every series in the categories where numeric ladders live is listed, then events are sampled at random (seed 5, at most PER_SERIES per series), never
 by volume or result, so the sample is not tilted toward surprising outcomes.
 """
 import json, os, random, sys
@@ -14,9 +14,11 @@ import pull_universe as U
 OUT = os.path.join(U.ROOT, "data", "ladder_cache")
 UP, DOWN = {"greater", "greater_or_equal"}, {"less", "less_or_equal"}
 PER_SERIES, MAX_EVENTS, DAYS = 3, 700, 5
+CATS = {"Economics", "Financials", "Crypto", "Commodities", "Climate and Weather", "Science and Technology",
+        "Companies", "Health", "Transportation", "World", "Social"}      # where numeric ladders live
 
 def series_ladders(x):
-    r = U.get("/markets", series_ticker=x["ticker"], status="settled", limit=1000)
+    r = U.get("/markets", series_ticker=x["ticker"], status="settled", limit=200)       # newest 200 settled: plenty of events
     ev = {}
     for m in r.get("markets", []):
         st = m.get("strike_type")
@@ -40,9 +42,15 @@ def main():
     if os.path.exists(idx_path):
         idx = json.load(open(idx_path))
     else:
-        S = [s for s in U.series_list() if s["category"] not in ("Sports", None)]
-        U.log(len(S), "series to list")
-        with ThreadPoolExecutor(8) as ex: lad = [l for ls in ex.map(series_ladders, S) for l in ls]
+        S = [s for s in U.series_list() if s["category"] in CATS]
+        part = os.path.join(OUT, "listing.jsonl")                  # resumable: one line per series listed
+        done = {json.loads(l)["s"]: json.loads(l)["l"] for l in open(part)} if os.path.exists(part) else {}
+        U.log(len(S), "series to list,", len(done), "already done")
+        todo = [x for x in S if x["ticker"] not in done]
+        with open(part, "a") as f, ThreadPoolExecutor(8) as ex:
+            for x, ls in zip(todo, ex.map(series_ladders, todo)):
+                done[x["ticker"]] = ls; f.write(json.dumps(dict(s=x["ticker"], l=ls)) + "\n"); f.flush()
+        lad = [l for x in S for l in done.get(x["ticker"], [])]
         U.log(len(lad), "settled ladders found")
         rnd = random.Random(5); rnd.shuffle(lad)
         per, idx = {}, []
