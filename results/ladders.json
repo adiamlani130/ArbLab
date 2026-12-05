@@ -1,0 +1,31 @@
+{
+ "ladders": 687,
+ "rungs": 10479,
+ "hours": 44020,
+ "pair_hours": 2146548,
+ "gross_gap": {
+  "-5": 1627466,
+  "-4": 68321,
+  "-3": 104801,
+  "-2": 135174,
+  "-1": 208454,
+  "0": 2275,
+  "1": 39,
+  "2": 15,
+  "3": 3
+ },
+ "spotted": 0,
+ "executable": 0,
+ "events_with_lock": 0,
+ "bad_payoff": 0,
+ "by_series": [],
+ "by_cat": [],
+ "examples": [],
+ "profit_summary": {
+  "n": 0,
+  "median": null,
+  "total": 0,
+  "over_1": 0,
+  "over_5": 0
+ }
+}

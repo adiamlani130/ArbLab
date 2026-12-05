@@ -38,6 +38,11 @@ class KalshiFamiliesUseOnlyThePast(unittest.TestCase):
                 f1, f2 = maker(P), maker(P)
                 self.assertEqual([f1(early, i) for i in range(5)], [f2(full, i) for i in range(5)], fam)
 
+    def test_days_left_uses_the_ticker_date_over_the_expiration_field(self):
+        """Kalshi's expiration field is often the latest possible end; a dated ticker fixes the real event day."""
+        m = market([50] * 5, sched_days=200); m["event"] = "KXTEST-23NOV17"       # 2023-11-17, T[0] is 2023-11-14 22:13 UTC
+        self.assertLess(Z.days_left(m, 0), 4); self.assertGreater(Z.days_left(m, 0), 2)
+
     def test_fills_come_after_the_signal(self):
         m = market([50, 50, 70, 75, 80, 90]); tr = Z.trade(m, 2, "yes", None, 0)
         self.assertEqual(tr["t"], m["T"][3]); self.assertEqual(tr["px"], m["ask"][3])

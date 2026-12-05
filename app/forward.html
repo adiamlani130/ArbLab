@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Forward Test · ArbLab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Betting ideas written down in advance and graded only on Kalshi games and markets that settled after they were registered. Updated daily by a GitHub Action.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.verdict { font: 600 12px var(--body); padding: 3px 8px; border-radius: 999px; white-space: nowrap }
+.verdict.ok { background: var(--good-soft); color: var(--good) } .verdict.no { background: var(--bad-soft); color: var(--bad) } .verdict.mid { background: var(--warn-soft); color: var(--warn) } .verdict.wait { background: var(--line-2); color: var(--ink-2) }
+.sub { color: var(--ink-2); max-width: 82ch; margin: 6px 0 12px }
+.spark { display: block }
+.steps { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 82ch }
+</style>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Forward test · graded only on the future</span>
+    <h1>Forward test</h1>
+    <p class="lede">Backtests can be fooled by luck and look-ahead. Here each idea is written down first, then judged only on Kalshi games and markets that had not happened yet. A GitHub Action runs every day; no one, human or AI, can change an idea once it is registered.</p>
+  </header>
+  <main class="sheet" id="out"><p class="note">Loading the latest results…</p></main>
+  <footer>
+    <p><b>Rules.</b> Bets are filled at the real ask with Kalshi's fee and held to settlement. Every bet is leak-checked: the runner scrambles everything after the decision and flips the result; if the decision changes, the idea is disqualified. Editing an idea after registration also disqualifies it. A <b>breakthrough</b> needs 100+ separate events, a profit, and a p-value that survives a false-discovery correction across every idea ever registered, failed ones included.</p>
+    <p>Code: <code>forward/</code>. Research, not betting advice. <span id="built"></span></p>
+  </footer>
+</div>
+<script src="nav.js"></script>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id), out = $("out");
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const pct = (v) => v == null || isNaN(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(1) + "%";
+  const cls = (v) => (v > 0 ? "pos" : v < 0 ? "neg" : "");
+  const tile = (k, v, c = "") => `<div class="tile"><span>${k}</span><b class="${c}">${v}</b></div>`;
+  const BADGE = { BREAKTHROUGH: "ok", promising: "ok", failing: "no", disqualified: "no", "no edge yet": "mid", "too early": "wait", retired: "wait", invalid: "no" };
+  let R;
+  try { const r = await fetch("../forward/results.json", { cache: "no-store" }); if (!r.ok) throw new Error(r.status); R = await r.json(); }
+  catch (e) { out.innerHTML = `<p class="note">Couldn't load <code>forward/results.json</code> (${esc(e.message)}). See <a href="https://github.com/adiamlani130/KalshiArbitrageBettor/blob/main/forward/REPORT.md">REPORT.md</a> instead.</p>`; return; }
+
+  // cumulative profit per idea, from its bet log (one JSON line per bet, in the order they were placed)
+  const curves = {};
+  await Promise.all(R.rows.map(async (row) => {
+    try {
+      const t = await (await fetch(`../forward/bets/${encodeURIComponent(row.id)}.jsonl`, { cache: "no-store" })).text();
+      const bets = t.split("\n").filter(Boolean).map((l) => JSON.parse(l)).sort((a, b) => a.t - b.t);
+      let c = 0; curves[row.id] = bets.map((b) => (c += b.pnl / 10));     // pnl is per $10 stake -> $1 units
+    } catch { curves[row.id] = []; }
+  }));
+  const spark = (ys) => {
+    if (ys.length < 2) return `<span class="hint">—</span>`;
+    const W = 140, H = 34, lo = Math.min(0, ...ys), hi = Math.max(0, ...ys), sc = (v) => H - 2 - (v - lo) / ((hi - lo) || 1) * (H - 4);
+    const pts = ys.map((v, i) => `${(i / (ys.length - 1) * W).toFixed(1)},${sc(v).toFixed(1)}`).join(" ");
+    const end = ys[ys.length - 1];
+    return `<svg class="spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative profit ${end.toFixed(2)} dollars per dollar staked">
+      <line x1="0" x2="${W}" y1="${sc(0)}" y2="${sc(0)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+      <polyline points="${pts}" fill="none" stroke="${end >= 0 ? "var(--good)" : "var(--bad)"}" stroke-width="1.6"/></svg>`;
+  };
+
+  const order = { BREAKTHROUGH: 0, promising: 1, "no edge yet": 2, "too early": 3, failing: 4 };
+  const rows = [...R.rows].sort((a, b) => (order[a.verdict] ?? 9) - (order[b.verdict] ?? 9) || b.t - a.t);
+  const live = rows.filter((r) => r.status === "live").length, bets = rows.reduce((s, r) => s + r.bets, 0);
+  const bt = R.breakthroughs.length;
+  out.innerHTML = `<div style="display:grid;gap:14px">
+    <div class="tiles">${tile("Ideas registered", R.hypotheses)}${tile("Live", live)}${tile("Forward bets", bets.toLocaleString())}${tile("Breakthroughs", bt, bt ? "pos" : "")}${tile("Last run", esc(R.updated.slice(0, 10)))}</div>
+    <p class="note">${bt ? `<b>${bt} idea${bt > 1 ? "s" : ""} passed every bar.</b> Still watch it: a forward edge can fade as markets learn.` : `No idea has passed the bar yet. That is the expected result in an efficient market; a breakthrough needs months of data.`}</p>
+    <div class="tablewrap"><table><thead><tr><th>Verdict</th><th class="wrap">Idea</th><th>Domain</th><th>Registered</th><th class="n">Events</th><th class="n">Return</th><th class="n">t</th><th>Cumulative profit</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td><span class="verdict ${BADGE[r.verdict] || "wait"}">${esc(r.verdict)}</span></td>
+      <td class="wrap"><b>${esc(r.title)}</b><div style="font-size:12px;color:var(--ink-3);margin-top:2px"><code>${esc(r.id)}</code>${r.reason ? " · " + esc(r.reason) : ""}</div></td>
+      <td>${esc(r.domain)}</td><td>${esc(r.registered)}</td><td class="n">${r.n.toLocaleString()}</td>
+      <td class="n ${cls(r.roi)}">${pct(r.roi)}</td><td class="n">${r.t.toFixed(2)}</td><td>${spark(curves[r.id] || [])}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div><h2>How an idea gets here</h2>
+    <ol class="steps"><li>It is written as a small Python file with a <code>decide()</code> function and checked against past data for leaks (<code>forward/check.py</code>). Past results are shown but don't count.</li>
+    <li>The daily job registers it the first time it sees it on <code>main</code> and fingerprints the file.</li>
+    <li>Each day it pulls newly settled games (14 leagues) and a random sample of newly settled markets, and bets each idea only where its decision came after registration.</li>
+    <li>Returns are averaged per event, since markets on one event move together.</li></ol></div></div>`;
+  $("built").textContent = `Updated ${R.updated}.`;
+})();
+</script>

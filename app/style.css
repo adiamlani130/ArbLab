@@ -103,7 +103,7 @@ nav.pages a[aria-current="page"] { background: var(--ink); color: var(--bg); bor
 .chip i { font-style: normal; font-family: var(--mono); color: var(--ink-3); font-size: 11px }
 .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink) }
 .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px }
-td.wrap, th.wrap { white-space: normal; min-width: 220px }
+td.wrap, th.wrap { white-space: normal; min-width: 220px; display: table-cell; max-width: none; margin: 0 }
 tr.click { cursor: pointer } tr.click:hover td { background: var(--bg) }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end }
 .note { font-size: 13px; color: var(--ink-2); max-width: 80ch }
