@@ -23,3 +23,5 @@
 {"item": "KXEARNINGSMENTIONMTN-26DEC09-CONV", "event": "KXEARNINGSMENTIONMTN-26DEC09", "t": 1796706000, "price": 36, "side": "no", "won": false, "pnl": -10.45}
 {"item": "KXEARNINGSMENTIONADBE-26DEC09-3D", "event": "KXEARNINGSMENTIONADBE-26DEC09", "t": 1796706000, "price": 34, "side": "no", "won": true, "pnl": 18.9418}
 {"item": "KXSHELTERCPI-26DEC10-T434.2", "event": "KXSHELTERCPI-26DEC10", "t": 1796792400, "price": 36, "side": "no", "won": false, "pnl": -10.45}
+{"item": "KXEARNINGSMENTIONCOST-26DEC10-UBER", "event": "KXEARNINGSMENTIONCOST-26DEC10", "t": 1796792400, "price": 34, "side": "no", "won": false, "pnl": -10.47}
+{"item": "KXEARNINGSMENTIONCOST-26DEC10-GLP1", "event": "KXEARNINGSMENTIONCOST-26DEC10", "t": 1796792400, "price": 33, "side": "no", "won": true, "pnl": 19.833}
