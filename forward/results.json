@@ -3,16 +3,16 @@
  "hypotheses": 5,
  "rows": [
   {
-   "bets": 868,
+   "bets": 871,
    "domain": "games",
    "id": "late_favorite_85_95",
-   "n": 868,
-   "p": 0.9761,
+   "n": 871,
+   "p": 0.974,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.0247,
+   "roi": -0.0242,
    "status": "live",
-   "t": -1.98,
+   "t": -1.94,
    "title": "Late in any game, buy the team priced 85-95c",
    "verdict": "failing"
   },
@@ -45,33 +45,33 @@
    "verdict": "no edge yet"
   },
   {
-   "bets": 28,
+   "bets": 30,
    "domain": "markets",
    "id": "nonsports_no_60_70",
-   "n": 23,
-   "p": 0.0124,
+   "n": 25,
+   "p": 0.0123,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": 0.5998,
+   "roi": 0.5825,
    "status": "live",
    "t": 2.25,
    "title": "Outside sports: buy NO at 60-70c the day before the event",
    "verdict": "too early"
   },
   {
-   "bets": 409,
+   "bets": 410,
    "domain": "games",
    "id": "pregame_favorite_70_90",
-   "n": 409,
-   "p": 0.9496,
+   "n": 410,
+   "p": 0.9476,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.0443,
+   "roi": -0.0436,
    "status": "live",
-   "t": -1.64,
+   "t": -1.62,
    "title": "Before the start, buy the favorite priced 70-90c",
    "verdict": "failing"
   }
  ],
- "updated": "2026-12-16 05:59 UTC"
+ "updated": "2026-12-16 21:15 UTC"
 }

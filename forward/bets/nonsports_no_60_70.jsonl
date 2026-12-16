@@ -26,3 +26,5 @@
 {"item": "KXEARNINGSMENTIONCOST-26DEC10-UBER", "event": "KXEARNINGSMENTIONCOST-26DEC10", "t": 1796792400, "price": 34, "side": "no", "won": false, "pnl": -10.47}
 {"item": "KXEARNINGSMENTIONCOST-26DEC10-GLP1", "event": "KXEARNINGSMENTIONCOST-26DEC10", "t": 1796792400, "price": 33, "side": "no", "won": true, "pnl": 19.833}
 {"item": "KXUSPPIYOY-26DEC15-T5.7", "event": "KXUSPPIYOY-26DEC15", "t": 1797224400, "price": 35, "side": "no", "won": true, "pnl": 18.1114}
+{"item": "KXCBDINDONESIA-26DEC16-HOLD", "event": "KXCBDINDONESIA-26DEC16", "t": 1797310800, "price": 35, "side": "no", "won": true, "pnl": 18.1114}
+{"item": "KXUSRETAIL-26DEC16-T-0.2", "event": "KXUSRETAIL-26DEC16", "t": 1797310800, "price": 39, "side": "no", "won": false, "pnl": -10.43}
