@@ -74,3 +74,4 @@
 {"item": "KXNBAGAME-26DEC14TORCHA", "event": "KXNBAGAME-26DEC14TORCHA", "t": 1797299280, "price": 70, "side": 0, "won": true, "pnl": 4.0757}
 {"item": "KXNBAGAME-26DEC13NOPSAC", "event": "KXNBAGAME-26DEC13NOPSAC", "t": 1797219840, "price": 87, "side": 1, "won": true, "pnl": 1.3943}
 {"item": "KXNBAGAME-26DEC13LACSAS", "event": "KXNBAGAME-26DEC13LACSAS", "t": 1797212760, "price": 54, "side": 1, "won": false, "pnl": -10.33}
+{"item": "KXNBAGAME-26DEC15SASCLE", "event": "KXNBAGAME-26DEC15SASCLE", "t": 1797390000, "price": 54, "side": 0, "won": false, "pnl": -10.33}

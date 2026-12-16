@@ -10,3 +10,7 @@
 {"item": "KXEARNINGSMENTIONAVGO-26DEC09-SERD", "event": "KXEARNINGSMENTIONAVGO-26DEC09", "t": 1796706000, "price": 59, "side": "no", "won": true, "pnl": 6.6592}
 {"item": "KXEARNINGSMENTIONADBE-26DEC09-OPENA", "event": "KXEARNINGSMENTIONADBE-26DEC09", "t": 1796706000, "price": 51, "side": "no", "won": false, "pnl": -10.35}
 {"item": "KXEARNINGSMENTIONCIEN-26DEC10-PLUG", "event": "KXEARNINGSMENTIONCIEN-26DEC10", "t": 1796792400, "price": 48, "side": "no", "won": false, "pnl": -10.37}
+{"item": "KXEARNINGSMENTIONORCL-26DEC10-BACK", "event": "KXEARNINGSMENTIONORCL-26DEC10", "t": 1796792400, "price": 61, "side": "no", "won": true, "pnl": 6.1134}
+{"item": "KXEARNINGSMENTIONORCL-26DEC10-ORAC", "event": "KXEARNINGSMENTIONORCL-26DEC10", "t": 1796792400, "price": 50, "side": "no", "won": true, "pnl": 9.65}
+{"item": "KXEARNINGSMENTIONORCL-26DEC10-AUTO", "event": "KXEARNINGSMENTIONORCL-26DEC10", "t": 1796792400, "price": 43, "side": "no", "won": true, "pnl": 12.8558}
+{"item": "KXEARNINGSMENTIONORCL-26DEC10-SOVE", "event": "KXEARNINGSMENTIONORCL-26DEC10", "t": 1796792400, "price": 47, "side": "no", "won": true, "pnl": 10.8966}
