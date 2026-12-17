@@ -75,3 +75,8 @@
 {"item": "KXNBAGAME-26DEC13NOPSAC", "event": "KXNBAGAME-26DEC13NOPSAC", "t": 1797219840, "price": 87, "side": 1, "won": true, "pnl": 1.3943}
 {"item": "KXNBAGAME-26DEC13LACSAS", "event": "KXNBAGAME-26DEC13LACSAS", "t": 1797212760, "price": 54, "side": 1, "won": false, "pnl": -10.33}
 {"item": "KXNBAGAME-26DEC15SASCLE", "event": "KXNBAGAME-26DEC15SASCLE", "t": 1797390000, "price": 54, "side": 0, "won": false, "pnl": -10.33}
+{"item": "KXNBAGAME-26DEC16LALMIN", "event": "KXNBAGAME-26DEC16LALMIN", "t": 1797480960, "price": 74, "side": 1, "won": true, "pnl": 3.3235}
+{"item": "KXNBAGAME-26DEC16NYKNOP", "event": "KXNBAGAME-26DEC16NYKNOP", "t": 1797475440, "price": 72, "side": 1, "won": true, "pnl": 3.6889}
+{"item": "KXNBAGAME-26DEC16MIAMEM", "event": "KXNBAGAME-26DEC16MIAMEM", "t": 1797475680, "price": 68, "side": 0, "won": true, "pnl": 4.4759}
+{"item": "KXNBAGAME-26DEC16DALBKN", "event": "KXNBAGAME-26DEC16DALBKN", "t": 1797473880, "price": 69, "side": 1, "won": true, "pnl": 4.2728}
+{"item": "KXNBAGAME-26DEC16WASBOS", "event": "KXNBAGAME-26DEC16WASBOS", "t": 1797473040, "price": 76, "side": 0, "won": true, "pnl": 2.9879}
