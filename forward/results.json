@@ -3,16 +3,16 @@
  "hypotheses": 5,
  "rows": [
   {
-   "bets": 960,
+   "bets": 1038,
    "domain": "games",
    "id": "late_favorite_85_95",
-   "n": 960,
-   "p": 0.9767,
+   "n": 1038,
+   "p": 0.9746,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.0234,
+   "roi": -0.022,
    "status": "live",
-   "t": -1.99,
+   "t": -1.95,
    "title": "Late in any game, buy the team priced 85-95c",
    "verdict": "failing"
   },
@@ -31,16 +31,16 @@
    "verdict": "too early"
   },
   {
-   "bets": 93,
+   "bets": 96,
    "domain": "games",
    "id": "nba_q4_price_60_80",
-   "n": 93,
-   "p": 0.9338,
+   "n": 96,
+   "p": 0.9582,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.1101,
+   "roi": -0.125,
    "status": "live",
-   "t": -1.5,
+   "t": -1.73,
    "title": "NBA 4th quarter: buy the team priced 60-80c",
    "verdict": "no edge yet"
   },
@@ -59,19 +59,19 @@
    "verdict": "promising"
   },
   {
-   "bets": 452,
+   "bets": 498,
    "domain": "games",
    "id": "pregame_favorite_70_90",
-   "n": 452,
-   "p": 0.9281,
+   "n": 498,
+   "p": 0.8932,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.0371,
+   "roi": -0.0298,
    "status": "live",
-   "t": -1.46,
+   "t": -1.24,
    "title": "Before the start, buy the favorite priced 70-90c",
    "verdict": "failing"
   }
  ],
- "updated": "2026-12-19 16:52 UTC"
+ "updated": "2026-12-20 17:05 UTC"
 }
