@@ -38,3 +38,6 @@
 {"item": "KXEARNINGSMENTIONCCL-26DEC18-IRAN", "event": "KXEARNINGSMENTIONCCL-26DEC18", "t": 1797483600, "price": 32, "side": "no", "won": true, "pnl": 20.77}
 {"item": "KXHKCPIYOY-26DEC21-T2.1", "event": "KXHKCPIYOY-26DEC21", "t": 1797742800, "price": 33, "side": "no", "won": false, "pnl": -10.47}
 {"item": "KXAREQUIPAGOV-26NOV29-AZEG", "event": "KXAREQUIPAGOV-26NOV29", "t": 1795842000, "price": 44, "side": "no", "won": false, "pnl": -10.4}
+{"item": "KXSPAINVOXCOUNT-26NOV29-AL55", "event": "KXSPAINVOXCOUNT-26NOV29", "t": 1795842000, "price": 37, "side": "no", "won": true, "pnl": 16.577}
+{"item": "KXSPAINPSOECOUNT-26NOV29-AL115", "event": "KXSPAINPSOECOUNT-26NOV29", "t": 1795842000, "price": 41, "side": "no", "won": false, "pnl": -10.42}
+{"item": "KXSPAINPPCOUNT-26NOV29-AL125", "event": "KXSPAINPPCOUNT-26NOV29", "t": 1795842000, "price": 35, "side": "no", "won": false, "pnl": -10.46}
