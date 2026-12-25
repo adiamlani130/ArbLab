@@ -36,6 +36,29 @@
     if (o.on && DS[o.ds].leagues) DS[o.ds].leagues.forEach((l) => (DS[o.ds].on[l] = o.on.includes(l)));
     S.preset = null; return true;
   }
+  // A strategy file the trading program runs live (format: arblab/strategy.py). Only the builder's own rules.
+  function exportStrategy() {
+    toHash();
+    const st = stats(bets(sample())), r = (v) => (v == null || isNaN(v) ? null : +v.toFixed(4));
+    const name = (($("savename") || {}).value || "").trim() || describe();
+    const doc = {
+      format: "arblab.strategy/1", name, kind: "game", created: new Date().toISOString(), source_url: location.href,
+      rule: { leagues: ds().leagues.filter((l) => ds().on[l]), moment: S.moment, side: S.side, params: S.params, exit: S.exit,
+              pmin: S.pmin, pmax: S.pmax, filters: S.filters },
+      execution: { venue: "kalshi", fill: "first live ask 1-3 samples after the trigger (pre-game: the ask at that moment)",
+                   sample_minutes: 2, stake_in_backtest: STAKE },
+      backtest: st ? { bets: st.n, win_rate: r(st.won), roi: r(st.roi), roi_lo: r(st.lo), roi_hi: r(st.hi), net: r(st.net),
+                       staked: st.staked, first_date: st.d1, last_date: st.d3, halves: [r(st.r1), r(st.r2)],
+                       sample: { from: S.from || null, to: S.to || null, take: S.take, n: S.n } } : null,
+    };
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "strategy";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2) + "\n"], { type: "application/json" }));
+    a.download = slug + ".arblab.json"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return doc;
+  }
+  window.ARBLAB_EXPORT = exportStrategy;
   const toHash = () => { try { history.replaceState(null, "", "#" + encodeURIComponent(JSON.stringify(snapshot()))); } catch (e) {} };
   const fromHash = () => { try { return location.hash.length > 1 && restore(JSON.parse(decodeURIComponent(location.hash.slice(1)))); } catch (e) { return false; } };
   const STORE = "edgelab-saved-" + MODE;
@@ -375,6 +398,7 @@
     else if (t.id === "sweep") { $("sweepout").innerHTML = `<div class="empty">Running…</div>`; setTimeout(() => ($("sweepout").innerHTML = sweepHTML(sample())), 20); }
     else if (t.id === "copylink") { toHash(); const done = () => { t.textContent = "Link copied"; setTimeout(() => (t.textContent = "Copy link to this strategy"), 1600); };
       try { navigator.clipboard.writeText(location.href).then(done, done); } catch (err) { done(); } }
+    else if (t.id === "export") { exportStrategy(); t.textContent = "Exported"; setTimeout(() => (t.textContent = "Export for live paper trading"), 1600); }
     else if (t.id === "save") { const a = saved(), name = ($("savename").value || "").trim() || `Strategy ${a.length + 1}`; a.push({ name, desc: describe(), s: snapshot() }); setSaved(a); render(); }
     else if (t.dataset.study) { const i = PRESETS.findIndex((p) => p.label === t.dataset.study); if (i >= 0) { $("preset").value = i; $("preset").dispatchEvent(new Event("change", { bubbles: true })); document.querySelector(".bench").scrollIntoView({ behavior: "smooth" }); } }
     else if (t.dataset.load != null) { restore(saved()[+t.dataset.load].s); S.tab = "bet"; render(); }
