@@ -12,7 +12,7 @@ jobs:
       - run: pip install -e . numpy
       - name: Lab and engines
         run: python -m unittest discover tests -v
-      - name: Trading program (offline: no keys, no orders)
+      - name: "Trading program (offline, no keys, no orders)"
         if: hashFiles('trading/pyproject.toml') != ''
         working-directory: trading
         run: |
