@@ -89,6 +89,22 @@ class Pairs(unittest.TestCase):
         self.assertEqual(p.polymarket_yes, "b")                # first team in the slug (SAS) is YES = team B
         self.assertFalse(p.verified)
 
+    def test_match_reads_team_sides_when_codes_and_slug_differ(self):
+        # Polymarket US now lists games as aec-nba-den-gs-2026-12-25-v2 with its own team codes.
+        ev = {"event_ticker": "KXNBAGAME-26DEC25DENGSW", "title": "Denver at Golden State",
+              "markets": [{"ticker": "KXNBAGAME-26DEC25DENGSW-DEN", "yes_sub_title": "Denver"},
+                          {"ticker": "KXNBAGAME-26DEC25DENGSW-GSW", "yes_sub_title": "Golden State"}]}
+        sides = [{"long": True, "team": {"abbreviation": "den", "displayAbbreviation": "DEN", "name": "Denver Nuggets"}},
+                 {"long": False, "team": {"abbreviation": "gs", "displayAbbreviation": "GS", "name": "Golden State Warriors"}}]
+        poly = [{"slug": "aec-nba-den-gs-2026-12-26-v2", "marketSides": sides},
+                {"slug": "aec-nba-den-gs-2026-12-25-v2", "marketSides": sides}]
+        p = match_game("nba", ev, poly)
+        self.assertEqual(p.polymarket_us, "aec-nba-den-gs-2026-12-25-v2")
+        self.assertEqual(p.polymarket_yes, "a")                # Denver (team A) is the long side
+        flipped = [dict(sides[1], long=True), dict(sides[0], long=False)]
+        p = match_game("nba", ev, [{"slug": "aec-nba-gs-den-2026-12-25-v2", "marketSides": flipped}])
+        self.assertEqual(p.polymarket_yes, "b")
+
     def test_no_match_without_both_teams(self):
         self.assertIsNone(match_game("nba", self.EVENT, [{"slug": "aec-nba-sas-bos-2026-12-25"}]))
 

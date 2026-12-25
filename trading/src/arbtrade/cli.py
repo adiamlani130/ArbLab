@@ -244,7 +244,7 @@ def cmd_pairs(args) -> int:
                 series = {lg: f"KX{lg.upper()}GAME" for lg in args.league}
             found, missing = [], []
             async with PublicData(cfg.endpoints) as pub:
-                poly = await pub.poly_markets()
+                poly = await pub.poly_markets(market_types="moneyline")
                 for lg, s in series.items():
                     for ev in await pub.kalshi_events(s):
                         p = match_game(lg, ev, poly)
