@@ -74,10 +74,13 @@ class Http:
                 time.sleep(1 + attempt); continue
             if r.status_code == 429 or r.status_code >= 500:
                 time.sleep(1.5 * (attempt + 1)); continue
-            if r.status_code >= 400:
+            if r.status_code == 404:
                 return {}
+            if r.status_code >= 400:
+                log(f"HTTP {r.status_code} {url} {r.text[:200]}")
+                time.sleep(2 * (attempt + 1)); continue
             return r.json()
-        return {}
+        raise RuntimeError(f"GET failed: {url} {params}")
 
 
 K, P = Http(4.0), Http(6.0)
@@ -250,7 +253,9 @@ def pull(lg, since):
     if os.path.exists(path):
         for line in open(path):
             try:
-                done.add(json.loads(line)["event"])
+                r = json.loads(line)
+                if "err" not in r:              # failed downloads are retried on the next run
+                    done.add(r["event"])
             except Exception:
                 pass
     ks = kalshi_games(series, since)
