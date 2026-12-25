@@ -38,7 +38,7 @@
   const BADGE = { BREAKTHROUGH: "ok", promising: "ok", failing: "no", disqualified: "no", "no edge yet": "mid", "too early": "wait", retired: "wait", invalid: "no" };
   let R;
   try { const r = await fetch("../forward/results.json", { cache: "no-store" }); if (!r.ok) throw new Error(r.status); R = await r.json(); }
-  catch (e) { out.innerHTML = `<p class="note">Couldn't load <code>forward/results.json</code> (${esc(e.message)}). See <a href="https://github.com/adiamlani130/arblab/blob/main/forward/REPORT.md">REPORT.md</a> instead.</p>`; return; }
+  catch (e) { out.innerHTML = `<p class="note">Couldn't load <code>forward/results.json</code> (${esc(e.message)}). See <a href="https://github.com/adiamlani130/ArbLab/blob/main/forward/REPORT.md">REPORT.md</a> instead.</p>`; return; }
 
   // cumulative profit per idea, from its bet log (one JSON line per bet, in the order they were placed)
   const curves = {};

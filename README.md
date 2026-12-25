@@ -1,34 +1,119 @@
 # ArbLab
 
-**Do popular sports-betting trends, and prediction markets themselves, leave money on the table?**
+**Test arbitrage and trading strategies across Kalshi and Polymarket on real prices, then run them live in paper mode.**
 
 **Author:** Adi Amlani, University of Florida (Finance & Mathematics)
 
-**[Try the live tool](https://adiamlani130.github.io/KalshiArbitrageBettor/)** · **[Run the analysis in Colab](https://colab.research.google.com/github/adiamlani130/KalshiArbitrageBettor/blob/main/colab/run_in_colab.ipynb)** (no setup, about a minute)
+**[Open the lab](https://adiamlani130.github.io/ArbLab/app/arb.html)** (runs in the browser, nothing to install) · **[Run the original analysis in Colab](https://colab.research.google.com/github/adiamlani130/ArbLab/blob/main/colab/run_in_colab.ipynb)**
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/adiamlani130/KalshiArbitrageBettor/blob/main/colab/run_in_colab.ipynb)
+ArbLab is a strategy workbench for prediction markets, in the spirit of a charting platform's strategy editor but built for Kalshi and Polymarket. You write a rule, backtest it on real order-book prices with both venues' fees, a fill delay and game-by-game statistics, export it as a file, and hand it to the trading program, which runs the **same code** on live prices.
 
-This project tests well-known sports "trends" against real Kalshi prediction-market prices to see whether any of them could actually make money. Every strategy assumes **$10 per bet**, bought at the real asking price at that moment, with **Kalshi's trading fee subtracted**.
+```
+  build & backtest          export                run live (paper by default)
+ ┌──────────────────┐   ┌──────────────────┐   ┌────────────────────────────────┐
+ │ app/arb.html     │   │                  │   │ trading/ on your own computer  │
+ │ app/sports.html  │──▶│ my-rule.arblab   │──▶│ live quotes → arblab.arb_live  │
+ │ arblab backtest  │   │       .json      │   │ → risk checks → paper order    │
+ └──────────────────┘   └──────────────────┘   └────────────────────────────────┘
+```
 
-**Short answer:** no simple rule reliably beats the market after fees. The one pattern that shows up everywhere is the **favorite-longshot bias**: long shots (big comebacks, big underdogs) are overpriced, while heavy favorites are priced about right.
+Your API keys never touch this repository or the website: the trading program reads them from a private folder on your own computer.
 
-**Try it yourself:** the [ArbLab](https://adiamlani130.github.io/KalshiArbitrageBettor/) runs in the browser with nothing to install.
+## What's inside
 
-| Page | What it's for |
+| Part | What it does |
 |---|---|
-| [Home](https://adiamlani130.github.io/KalshiArbitrageBettor/app/) | What the lab is, real games replayed price by price, and the headline results |
-| [Strategy builder](https://adiamlani130.github.io/KalshiArbitrageBettor/app/sports.html) | Build and test any betting rule on 16,834 games across 14 leagues. Every strategy is a shareable link; save strategies and compare them side by side; sweep a threshold to check it isn't luck |
-| [Case studies](https://adiamlani130.github.io/KalshiArbitrageBettor/app/research.html) | The three original studies (tennis set 1, NBA halftime favorites, NBA comebacks) with real scores, ready to load and tweak |
-| [Markets vs stocks](https://adiamlani130.github.io/KalshiArbitrageBettor/app/stocks.html) | 336 Kalshi markets against 242 stocks and ETFs: who moves first, lag trades, hourly shocks, announcements, earnings calls |
-| [Strategies & hedging](https://adiamlani130.github.io/KalshiArbitrageBettor/app/strategies.html) | Kalshi vs options-implied odds, merger spreads, second-order baskets, hedging a stock with a contract |
-| [Strategy search](https://adiamlani130.github.io/KalshiArbitrageBettor/app/findings.html) | What survived when a genetic algorithm, NEAT neural networks, a gradient-boosted model and a grid search hunted for strategies, judged on games they never saw |
-| [Strategy zoo](https://adiamlani130.github.io/KalshiArbitrageBettor/app/zoo.html) | SharkFin's trading strategies and prediction-market strategies run on thousands of settled Kalshi markets, on stocks with Kalshi odds as the signal, and on in-game prices; plus a Dutch-book arbitrage scan and a map of where Kalshi's odds are off |
+| [Arbitrage lab](https://adiamlani130.github.io/ArbLab/app/arb.html) | Kalshi and Polymarket prices for the same games on one clock (NBA, NFL, NHL, college football and basketball). Test **locks** (buy both sides for under $1 across venues or within Kalshi), **gaps** (buy the venue that's cheaper than the other's fair price) and **lead-lag** (follow the venue that moved first). Every result shows how it changes with the fill delay, per-game charts of both books, and how many variants you've tried |
+| [Strategy builder](https://adiamlani130.github.io/ArbLab/app/sports.html) | Single-venue rules on 16,834 Kalshi games in 14 leagues: price triggers, conditions, early exits, threshold sweeps, shareable links |
+| `arblab` package | The same engines in Python (`arblab.rules`, `arblab.arb`), parity-tested against the browser bet for bet; the strategy file loader (`arblab.strategy`); live runners that replay the backtest's decisions on streaming quotes (`arblab.live`, `arblab.arb_live`) |
+| `arblab scan` / `arblab watch` | Live, read-only scanners: sweep every open Kalshi and Polymarket market for locked arbitrage after fees, or watch tonight's games and log every cross-venue lock that would have cleared fees, re-checked against the order book |
+| `trading/` | The trading program: paper trading by default, a hard 2% risk cap per trade, a kill switch and a tamper-evident audit log. See `trading/README.md` |
+| Research pages | Markets vs stocks, options vs Kalshi, the machine strategy search, the strategy zoo and a daily forward test (details below) |
 
-## Key results
+## Quick start
+
+```bash
+git clone https://github.com/adiamlani130/ArbLab && cd ArbLab
+pip install -e .
+
+python -m http.server            # then open http://localhost:8000/app/arb.html
+arblab backtest my-rule.arblab.json   # re-run a strategy you exported from the site
+arblab catalog                   # every arbitrage pattern the scanners check, why it must hold, and its source
+arblab scan --passes 1           # sweep every open market once (about 10 minutes, no key needed)
+arblab watch --minutes 60        # watch tonight's games for cross-venue locks (paper only)
+```
+
+The scanners size trades with the 2% rule: pass your bankroll with `--kalshi-bankroll` and `--poly-bankroll` (or set `ARBLAB_KALSHI_BANKROLL` / `ARBLAB_POLY_BANKROLL`).
+
+## How a backtest is graded
+
+- **Only the past.** A decision at a sample reads that sample and earlier ones. Orders fill `delay` samples later at the prices then. Delay 0 is shown, labelled as the optimistic ceiling. Tests scramble every price after the fill and check that no decision changes.
+- **Real costs.** Kalshi fills at the real ask with its taker fee (7% × price × (1 − price), rounded up per order). Polymarket fills at its price plus a half-spread you set, with the US or international fee. Locks with limit orders can leg: if one side fills and the other doesn't, the filled side is sold back at the bid.
+- **Game by game.** One trade per game, so the 95% range is a game-level range, and each result is split into halves.
+- **Counting tries.** The page counts every variant you run, so you know how high to set the bar.
+- **Polymarket's start blackout.** Polymarket clears resting orders at the start of a game, and the prints in the next minutes are stale. In 1-minute NBA data, about 10% of samples in the first 10 minutes sit more than 8¢ from Kalshi's mid, against about 1% at other times. The lab ignores Polymarket for a set number of minutes after the start (10 by default).
+
+## What the arbitrage data says so far
+
+1,387 games on both venues (NBA, NFL, NHL and college football, Oct 29 to Dec 24, 2026; college basketball is being added), default settings, 6 rule variants × 3 fill delays × 2 grids = 36 tests in all:
+
+| Rule | Filled on the same snapshot (impossible ceiling) | Filled one sample later |
+|---|---|---|
+| Lock, 5-minute grid | +6.3¢ per contract, 48 games, all winners | −4.0¢, 47 games, no winners |
+| Lock, 1-minute grid | +4.9¢, 98 of 135 games, all winners | −3.4¢, 98 games, 2% winners |
+| Gap and lead-lag (4 variants each grid) | one 5-minute variant shows +12¢ with a range from +0.6¢ to +24¢ | no variant's 95% range is above zero |
+
+Apparent cross-venue locks are common and vanish within a minute: they come from Polymarket's last-trade price lagging a book that has already moved, so nothing is there to buy. The live watcher found the same thing from the other side: on a 3-hour NBA night, 121 apparent locks in Kalshi's market list were re-read from the order book within a tenth of a second, and none were still there. The lab is the place to check whether that changes for other leagues, quieter hours or faster fills.
+
+## Tests
+
+```bash
+pip install -e . numpy
+python -m unittest discover tests
+```
+
+The most important checks look for **leakage**, a strategy using information it couldn't have had yet. They change the future and confirm the past doesn't change:
+
+- **Arbitrage engine:** every price after a trade's fill is scrambled and the result flipped; the signal, fill and legs must not change. The browser engine and the Python engine must give the same trades, fills and profit on the 5- and 1-minute grids.
+- **Live runners:** stored games are replayed quote by quote through `arblab.arb_live` and `arblab.live`; the live buys and sells must be the backtest's, at the same sample and price.
+- **Sports engine:** 500+ bets on random price paths; every price after the fill is rewritten and the result flipped, and no bet may change. The Python port must match the browser bet for bet on 13 rules across four leagues.
+- **Machine search and markets pages:** scrambled futures must not change any decision; a deliberately leaky canary must change.
+
+[docs/LEAKAGE.md](docs/LEAKAGE.md) lists every leak found and fixed.
+
+## Repo layout
+
+- `app/` - the website. `arb.html` + `arb.js` + `arbengine.js` (arbitrage lab), `sports.html` + `lab.js` + `paths.js` (strategy builder), `index.html` (home), research pages, `nav.js` (the one navigation bar), `data/` (price data, loaded on demand)
+- `arblab/` - the Python package: `rules.py` and `arb.py` (engines), `strategy.py` (the `.arblab.json` format), `live.py` and `arb_live.py` (live runners), `data.py`, `leagues.py`, `cli.py`, and `scan/` (live scanners: `scan.py`, `live.py`, `report.py`, `catalog.py`, `relations.py`, `fees.py`, `bankroll.py`)
+- `trading/` - the trading program (its own README and tests)
+- `scripts/` - data pulls: `pull_crossvenue.py` (Kalshi × Polymarket), `pull_sports.py`, `pull_stocks.py`, and others
+- `analysis/` - research engines and searches (`engine.py`, `discover.py`, `evolve.py`, `zoo.py`, ...)
+- `forward/` - the daily forward test
+- `tests/`, `docs/`, `data/`, `results/`, `colab/`
+
+## Changing things
+
+| To... | Edit |
+|---|---|
+| Add an arbitrage strategy | a function in `app/arbengine.js` (`STRATS`) and the same in `arblab/arb.py`, a parameter form in `app/arb.js`, and a case in `tests/test_arb.py` (the parity test makes sure the two engines agree) |
+| Add a league to the arbitrage lab | `LEAGUES` in `scripts/pull_crossvenue.py`, then `python scripts/pull_crossvenue.py` |
+| Add an arbitrage pattern to the live scan | a check in `arblab/scan/scan.py` and an entry in `arblab/scan/catalog.py` with its mechanism and source |
+| Add or rename a page in the menu | `PAGES` at the top of `app/nav.js` |
+| Add an example strategy to the builder | `window.PRESETS.push(...)` at the bottom of `app/paths.js` |
+| Add a condition you can filter on | `cols` in `app/paths.js` and `COLS` in `arblab/rules.py`: `at: -1` is known before the game, `0` at the start, `1` in-game, `9` only afterwards (never usable as a condition) |
+| Change colors or fonts | the variables at the top of `app/style.css` |
+
+After any change, run `python -m unittest discover tests`.
+
+# Earlier research: single-venue strategies on Kalshi
+
+Before the arbitrage lab, ArbLab tested well-known sports "trends" against real Kalshi prices. Every strategy assumes **$10 per bet** at the real asking price, with Kalshi's fee subtracted. **Short answer:** no simple rule reliably beats the market after fees. The one pattern that shows up everywhere is the **favorite-longshot bias**: long shots are overpriced, heavy favorites are priced about right.
+
+### Key results
 
 Numbers below use the full data pull (`data/`). The first run in Colab pulled fewer matches because of a bug in reading Kalshi's archive; those original numbers are reproduced exactly from `data/original_run/` and compared side by side in [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
-### Tennis (ATP, Jan–Sep 2026, best-of-3 matches)
+#### Tennis (ATP, Jan–Sep 2026, best-of-3 matches)
 
 A well-known stat says the ATP player who wins set 1 of a best-of-3 match wins about 88% of the time (1991–2020). On Kalshi in 2026, set-1 winners won **78.9%**, and the market had already priced that in.
 
@@ -44,7 +129,7 @@ A well-known stat says the ATP player who wins set 1 of a best-of-3 match wins a
 
 The "bet against the set-1 winner" edge is the main methods lesson. It made money only in the months where it was found, and lost 18.6% on the earlier months. On the first, smaller pull the narrower −233 to −400 version showed +15.3% on 240 bets. With the complete data it's +3.9% on 379 bets, which is well within luck.
 
-### NBA (2025–26 season, 1,316 games)
+#### NBA (2025–26 season, 1,316 games)
 
 | Strategy | Bets | Bets won | Typical odds | Net | Return |
 |---|---:|---:|---:|---:|---:|
@@ -63,7 +148,7 @@ The two positive NBA results have small samples: 161 and 77 bets. The ArbLab's "
 
 Full tables (35+ strategies, including back-to-backs, runs and line movement) are in `results/`.
 
-## What survived out of sample
+### What survived out of sample
 
 Two searches hunted for betting strategies, and both judged every idea on games it was never fitted to. Neither found one that holds up. That is the headline result: after fees, Kalshi's sports prices are hard to beat with any rule built from prices alone.
 
@@ -91,7 +176,7 @@ Two searches hunted for betting strategies, and both judged every idea on games 
 - **Prediction markets and stocks move together, and neither leads.** Same-day links replicate; next-day leads in either direction do not.
 - **Two "edges" were leaks, and the tests caught them.** An earlier run showed tennis favorites bought an hour early earning 10–15% (the favorite was taken from the closing line), and a WTA rule that "held up" out of sample (+13.5% on 177 matches). The second came from tennis start times estimated with the whole match's trading volume. With both fixed and the tennis data re-pulled, both vanish. [docs/LEAKAGE.md](docs/LEAKAGE.md) has the full audit.
 
-## Strategy zoo: SharkFin's strategies and prediction-market ideas
+### Strategy zoo: SharkFin's strategies and prediction-market ideas
 
 `analysis/zoo.py` takes the strategies tested for SharkFin (Dive Zone RSI(2) dips, IBS reversion, momentum, EMA crosses, Donchian and "new high after a fall" breakouts, Bollinger fades, MACD, buying fear) plus strategies built for prediction markets and runs them in four places. Settings are picked on an earlier period and graded once on a later one, with fills after every signal at the real ask or bid and Kalshi fees both ways.
 
@@ -110,13 +195,13 @@ Two searches hunted for betting strategies, and both judged every idea on games 
 
 **Fear and stocks (descriptive).** After the biggest 10-day rises in Kalshi recession odds, SPY rose 5.7% over the next 3 months (78% of the time) vs 2.3% after the biggest drops. Overlapping windows, so it isn't a backtest.
 
-## Forward testing (`forward/`)
+### Forward testing (`forward/`)
 
-Backtests can be fooled; a test on data that did not exist yet cannot. Every idea is a small file in `forward/hypotheses/`. A GitHub Action (`.github/workflows/forward.yml`) runs daily with no AI: it registers new files at the moment it first sees them (so nothing can be backdated, and an edited file is disqualified), pulls the Kalshi games and markets that settled since yesterday, bets each idea only on decisions made after it was registered, leak-checks every bet by scrambling the future, and writes [`forward/REPORT.md`](forward/REPORT.md). A "breakthrough" needs 100+ events, a profit and a false-discovery-corrected p-value across every idea ever registered. A weekly Claude session proposes up to 5 new ideas as a pull request. The live scoreboard is on the site's [Forward test page](https://adiamlani130.github.io/KalshiArbitrageBettor/app/forward.html).
+Backtests can be fooled; a test on data that did not exist yet cannot. Every idea is a small file in `forward/hypotheses/`. A GitHub Action (`.github/workflows/forward.yml`) runs daily with no AI: it registers new files at the moment it first sees them (so nothing can be backdated, and an edited file is disqualified), pulls the Kalshi games and markets that settled since yesterday, bets each idea only on decisions made after it was registered, leak-checks every bet by scrambling the future, and writes [`forward/REPORT.md`](forward/REPORT.md). A "breakthrough" needs 100+ events, a profit and a false-discovery-corrected p-value across every idea ever registered. A weekly Claude session proposes up to 5 new ideas as a pull request. The live scoreboard is on the site's [Forward test page](https://adiamlani130.github.io/ArbLab/app/forward.html).
 
-## What you can test
+### What you can test
 
-### Sports: strategy builder and case studies
+#### Sports: strategy builder and case studies
 
 The *strategy builder* uses the all-sports price paths; the *case studies* page holds the three original datasets with real scores.
 
@@ -139,7 +224,7 @@ Four tabs read the same bets:
 
 Every strategy lives in the page's link, so copying the address (or the *Copy link* button) shares exactly what you built.
 
-### Markets vs stocks
+#### Markets vs stocks
 
 | Tab | Question it answers |
 |---|---|
@@ -150,7 +235,7 @@ Every strategy lives in the page's link, so copying the address (or the *Copy li
 | Strongest pairs | Ranks every market-stock pair by how strongly one leads the other, and says how many would pass by luck. |
 | Paper trade | Turns the current lag-trade rule into a settings file for `scripts/alpaca_paper.py`, which places the trade in an Alpaca paper account. |
 
-### Strategies & hedging
+#### Strategies & hedging
 
 | Tab | Idea | What the data said |
 |---|---|---|
@@ -165,14 +250,14 @@ Every strategy lives in the page's link, so copying the address (or the *Copy li
 
 Kalshi probabilities are read at 4:00pm New York time, the stock close, so "trade at the next open" uses a price you could really have got.
 
-## How it was done
+### How it was done
 
 1. **Data (`colab/`, `scripts/pull_data.py`).** Kalshi's free public API gave minute-by-minute prices for ATP match markets (`KXATPMATCH`), set-winner markets (`KXATPSETWINNER`) and NBA game markets (`KXNBAGAME`). ESPN's public API gave NBA play-by-play with real-world timestamps.
 2. **Timing.** In tennis, the "set 1 winner" market closes when set 1 ends, which gives an exact timestamp. In the NBA, each play's timestamp was matched to the Kalshi price at that minute. Bets are placed at the ask 1–5 minutes after the event, to be realistic about reaction time.
 3. **Testing.** Each strategy is reported for the full sample and for each half of the season separately. A pattern that only works in one half is treated as likely luck.
 4. **Verification.** Every number from the original Colab + Claude research was re-run from its saved data and matches exactly. The data was then pulled again from scratch and re-run ([docs/VERIFICATION.md](docs/VERIFICATION.md)).
 
-## Reproduce it
+### Reproduce it
 
 ```bash
 pip install -r requirements.txt
@@ -199,7 +284,7 @@ python analysis/zoo.py            # Strategy zoo (about 2 minutes)
 python scripts/build_home.py      # homepage data
 ```
 
-### Paper trading the lag trade
+#### Paper trading the lag trade
 
 `scripts/alpaca_paper.py` runs one lag-trade rule on live prices with an [Alpaca](https://alpaca.markets) **paper** account (fake money). Build the rule in the lab's *Paper trade* tab, download `signal.json`, then:
 
@@ -211,53 +296,7 @@ python scripts/alpaca_paper.py signal.json --trade    # places the paper order
 
 It reads Kalshi's live probability, checks whether it moved enough while the stock hasn't, places the order, and closes the position after the holding period the next time you run it. It only talks to Alpaca's paper endpoint. It has been checked against live Kalshi data but not against an Alpaca account, so start with the dry run.
 
-## Changing things
-
-| To... | Edit |
-|---|---|
-| Add or rename a page in the menu | `PAGES` at the top of `app/nav.js` |
-| Add an example strategy to the builder | `window.PRESETS.push(...)` at the bottom of `app/paths.js` (case studies: `app/datasets.js`) |
-| Add a condition you can filter on | `cols` in `app/paths.js`: a column with `at: -1` is known before the game, `0` at the start, `1` in-game, `9` only afterwards (shown in *Find a link*, never usable as a condition) |
-| Add a new kind of bet timing | `MOMENTS` and `find()` in `app/paths.js`, and the same in `analysis/engine.py` (a test checks the two agree) |
-| Add a league | `LEAGUES` in `scripts/pull_sports.py`, then `python scripts/pull_sports.py <league>` |
-| Add a Kalshi theme or stocks | `THEMES` in `scripts/pull_stocks.py`, then rerun it |
-| Change what the machine search tries | `WINDOWS`, `COND_FEATS` and the island sizes in `analysis/evolve.py` |
-| Change colors or fonts | the variables at the top of `app/style.css` (light and dark) |
-
-After any change, run `python -m unittest discover tests`; the leakage tests will fail if a new rule or column looks at the future.
-
-## Tests
-
-```bash
-pip install numpy
-python -m unittest discover tests
-```
-
-28 checks run on every push (GitHub Actions). The most important ones look for **leakage**, a strategy using information it couldn't have had yet. They change the future and confirm the past doesn't change:
-
-- **Sports engine:** 500+ bets on random price paths; every price after the fill is rewritten and the result flipped, and no bet may change.
-- **Machine search:** 125 real games; every quote after a random moment is scrambled, and every decision point up to that moment must stay identical.
-- **Markets pages:** the real `stocks.js` and `strategies.js` run in Node. Every price after a cutoff day is scrambled, and 25,000+ lag trades, stock-first trades, baskets, hedges and options prices must not change. A deliberately leaky canary rule must change, proving the test can see a leak.
-
-The rest cover the fee and profit math, trigger rules, empty order books, the time splits, the false-discovery correction, the published data (files load, final prices agree with results, in-game prices are calibrated), and the browser and Python engines giving the same bets and profit. [docs/LEAKAGE.md](docs/LEAKAGE.md) lists every leak found and fixed.
-
-## Repo layout
-
-- `app/` - the ArbLab website
-  - `index.html` (home), `sports.html` (strategy builder), `research.html` (case studies), `stocks.html` (markets vs stocks), `strategies.html` (strategies & hedging), `findings.html` (strategy search)
-  - `nav.js` (the one navigation bar; add a page there), `lab.js` (the sports engine and UI), `paths.js` (the 14-league dataset), `datasets.js` (the case-study datasets), `stocks.js`, `strategies.js`, `style.css`
-  - `data/` - league price paths (loaded on demand), stocks and target-market data, search results, homepage data
-  - `build_data.py` - builds the case-study score data
-- `analysis/` - `engine.py` (the sports engine in Python), `discover.py` (grid search, held-back test), `evolve.py` (genetic algorithm, NEAT, gradient boosting), and the original study scripts; `common.py` holds the bet and fee math
-- `scripts/` - data pulls (`pull_sports.py`, `pull_stocks.py`, `pull_targets.py`, `pull_data.py`), `build_home.py`, and the Alpaca scripts (`alpaca_paper.py`, `options_binary.py`)
-- `tests/` - the test suite, including the Node harness for the markets pages
-- `data/` - raw data from Kalshi and ESPN (`original_run/` is the first Colab pull; `manual/` holds prices for delisted stocks)
-- `results/` - output tables and search results (`original_run/` holds the original results)
-- `docs/` - the write-up, the verification report and the leakage audit
-- `colab/` - one-click notebook that re-runs the original results, plus the original Colab notebook
-- `index.html` - sends the website's main link to the ArbLab
-
-## Caveats
+### Caveats
 
 - Samples are one season (NBA) and about 9 months (tennis). Promising leads need future data to confirm.
 - Pre-match and game-start times are estimated from trading-volume spikes, so they can be off by a few minutes. Set lengths in the ArbLab are estimates for the same reason.

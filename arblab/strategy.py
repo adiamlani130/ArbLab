@@ -69,8 +69,10 @@ class Strategy:
         self.backtest = doc.get("backtest") or {}
         if self.kind == "game":
             self._check_rule(doc.get("rule") or {})
-        elif self.kind == "arb":
-            self._check_arb(doc.get("rule") or {}, doc.get("execution") or {})
+        elif self.kind == "arb" and "rule" in doc:
+            self._check_arb(doc["rule"] or {}, doc.get("execution") or {})
+        else:                          # a hand-written arb block for the trading program: passed through as .raw
+            self.rule, self.execution = {"leagues": []}, dict(doc.get("execution") or {})
 
     @classmethod
     def load(cls, source) -> "Strategy":

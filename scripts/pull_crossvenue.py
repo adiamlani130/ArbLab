@@ -125,10 +125,12 @@ def kalshi_games(series, since):
 
 def poly_games(tag, since):
     """Settled Polymarket moneyline games, newest first until `since`: slug -> details."""
-    out, offset = {}, 0
+    out, cursor = {}, None
     while True:
-        evs = P.get(f"{GAMMA}/events", tag_slug=tag, closed="true", limit=200, offset=offset,
-                    order="startTime", ascending="false")
+        # keyset paging: the plain /events list refuses offsets past about 2,000
+        page = P.get(f"{GAMMA}/events/keyset", tag_slug=tag, closed="true", limit=200, order="startTime",
+                     ascending="false", after_cursor=cursor)
+        evs = page.get("events") or []
         if not evs:
             break
         oldest = None
@@ -151,9 +153,9 @@ def poly_games(tag, since):
             fs = m.get("feeSchedule") or {}
             out[e["slug"]] = dict(slug=e["slug"], date=mt.group(3), codes=[mt.group(1), mt.group(2)], names=outs,
                                   tokens=toks, start=start, winner=winner, fee_rate=float(fs.get("rate") or 0))
-        if oldest and oldest < since.timestamp():
+        cursor = page.get("next_cursor")
+        if (oldest and oldest < since.timestamp()) or not cursor:
             break
-        offset += len(evs)
     return out
 
 
