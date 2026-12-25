@@ -121,3 +121,25 @@ class Files(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FromKalshi(unittest.TestCase):
+    ev = {"event_ticker": "KXNBAGAME-26DEC25SASNYK"}
+    mk = [{"ticker": "KXNBAGAME-26DEC25SASNYK-SAS", "yes_sub_title": "San Antonio", "custom_strike": {"t": "s"},
+           "occurrence_datetime": "2026-12-25T20:00:00Z"},
+          {"ticker": "KXNBAGAME-26DEC25SASNYK-NYK", "yes_sub_title": "New York", "custom_strike": {"t": "n"},
+           "occurrence_datetime": "2026-12-25T20:00:00Z"}]
+
+    def test_milestone_picks_home_schedule_and_stage(self):
+        ms = {"start_date": "2026-12-25T17:00:00Z", "details": {"home_team_id": "s", "season": {"type": "REG"}}}
+        t = GameTape.from_kalshi("nba", self.ev, self.mk, ms)
+        self.assertEqual(t.names, ["San Antonio", "New York"]); self.assertEqual(t.home, 0)
+        self.assertEqual(t.sched, 1798218000); self.assertEqual(t.stage, "Regular season")
+
+    def test_without_a_milestone_the_second_team_in_the_ticker_is_home(self):
+        t = GameTape.from_kalshi("nba", self.ev, self.mk)
+        self.assertEqual(t.names[0], "New York"); self.assertEqual(t.sched, 1798228800 - 150 * 60)
+
+    def test_series_to_league(self):
+        from arblab.leagues import league_for_series
+        self.assertEqual(league_for_series("KXNBAGAME"), "nba"); self.assertIsNone(league_for_series("KXBTC"))

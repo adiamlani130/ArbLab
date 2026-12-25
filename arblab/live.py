@@ -20,11 +20,18 @@ from __future__ import annotations
 
 import bisect
 from dataclasses import dataclass, field
+from datetime import datetime
 
 from .leagues import LEAGUES
 from .rules import NAN, PREGAME, STAGE, clean, finish_game, match_name, schedule_fields
 
 STALE_SAMPLES = 3
+
+
+def _iso_ts(iso):
+    if not iso:
+        return None
+    return int(datetime.fromisoformat(str(iso).replace("Z", "+00:00")).timestamp())
 
 
 class GameTape:
@@ -43,6 +50,46 @@ class GameTape:
         self.times = ([], [])             # per side: the quotes' timestamps, for bisecting
         self.volume = None                # contracts traded before the start, if the runner knows it
         self.scores = []                  # recorded only: price rules never read scores
+
+    @classmethod
+    def from_kalshi(cls, league: str, event: dict, markets: list, milestone: dict | None = None) -> "GameTape":
+        """Build a tape from raw Kalshi API objects, picking team A, the schedule and the stage exactly as the
+        backtest's data pull does (scripts/pull_sports.py):
+          * the scheduled start is the milestone's start_date (Kalshi's schedule); without a milestone, the
+            market's occurrence_datetime (or expected_expiration_time) minus the league's typical game length,
+          * team A is the home team when the milestone's home_team_id matches a market's custom_strike team id;
+            otherwise, in leagues whose event ticker lists the home team second, the team whose code ends the
+            ticker; otherwise the first market by ticker,
+          * the stage is the milestone's season type (REG, POST, PRE).
+        event: GET /events/{ticker} 'event' (or anything with event_ticker); markets: its two team markets
+        (a draw market ending in -TIE is ignored); milestone: the /milestones record for this event, if any."""
+        lg = LEAGUES[league]
+        ev = event.get("event_ticker") or event.get("ticker")
+        teams = sorted((m for m in markets if not m["ticker"].endswith("-TIE")), key=lambda m: m["ticker"])
+        if len(teams) != 2:
+            raise ValueError(f"{ev}: expected two team markets, got {len(teams)}")
+        d = (milestone or {}).get("details") or {}
+        team_id = lambda m: next(iter((m.get("custom_strike") or {}).values()), None)
+        home_id = d.get("home_team_id")
+        A = next((m for m in teams if home_id and team_id(m) == home_id), None)
+        home_known = A is not None
+        if A is None:
+            order = ev.split("-")[1][7:]
+            codes = [m["ticker"].rsplit("-", 1)[1] for m in teams]
+            if lg.second_home and order.endswith(codes[0]) and not order.endswith(codes[1]): A = teams[0]
+            elif lg.second_home and order.endswith(codes[1]): A = teams[1]
+            else: A = teams[0]
+            home_known = lg.second_home
+        B = teams[1] if A is teams[0] else teams[0]
+        start = _iso_ts((milestone or {}).get("start_date"))
+        if start is None:
+            occ = _iso_ts(A.get("occurrence_datetime") or A.get("expected_expiration_time"))
+            if occ is None:
+                raise ValueError(f"{ev}: no schedule")
+            start = occ - lg.minutes * 60
+        tape = cls(league, ev, [A.get("yes_sub_title") or A["ticker"], B.get("yes_sub_title") or B["ticker"]],
+                   [A["ticker"], B["ticker"]], start, home_known=home_known, stage=(d.get("season") or {}).get("type"))
+        return tape
 
     # ------------------------------------------------------------------ input
     def side_of(self, side) -> int:

@@ -34,3 +34,9 @@ LEAGUES = {lg.id: lg for lg in (
     League("atp",    "KXATPMATCH",   "Tennis · ATP",           "Tennis",     110, 2, False, False, True),
     League("wta",    "KXWTAMATCH",   "Tennis · WTA",           "Tennis",     100, 2, False, False, True),
 )}
+
+
+def league_for_series(series: str) -> str | None:
+    """'KXNBAGAME' -> 'nba' (None for a series ArbLab doesn't cover)."""
+    s = (series or "").upper()
+    return next((lg.id for lg in LEAGUES.values() if lg.series == s), None)
