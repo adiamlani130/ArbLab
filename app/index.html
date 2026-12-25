@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <title>ArbLab</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="ArbLab: test betting and trading strategies on real Kalshi prediction-market prices. 16,834 games, 336 markets against stocks, and 113,916 machine-found strategies judged on data they never saw.">
+<meta name="description" content="ArbLab: test arbitrage and trading strategies across Kalshi and Polymarket on real prices. 16,834 games, 336 markets against stocks, and 113,916 machine-found strategies judged on data they never saw.">
 <meta property="og:title" content="ArbLab">
 <meta property="og:description" content="Test betting and trading strategies on real Kalshi prediction-market prices, and see what survives on data it has never seen.">
 <meta name="theme-color" content="#04060b">
@@ -78,11 +78,11 @@ body.home .brandmark, .mark i { background: linear-gradient(135deg, var(--au-gre
 .rchart svg { width: 100%; height: auto; display: block } .rchart text { fill: var(--ink-3); font: 10px var(--mono) }
 .rfoot { font-size: 12.5px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 10px } .rfoot b { color: #fff }
 .pips { display: flex; gap: 5px } .pips i { width: 14px; height: 3px; background: var(--line) } .pips i.on { background: var(--au-teal); box-shadow: 0 0 8px var(--au-teal) }
-.ways { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,.4) }
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,.4) }
 @media (max-width: 1000px) { .ways { grid-template-columns: minmax(0, 1fr) } }
 .way { padding: 18px 16px 18px 0; display: grid; gap: 8px; align-content: start; text-decoration: none; color: #fff; border-bottom: 1px solid var(--line) }
-.way + .way { padding-left: 16px; border-left: 1px solid var(--line) }
-@media (max-width: 1000px) { .way + .way { padding-left: 0; border-left: 0 } }
+.way:not(:nth-child(3n+1)) { padding-left: 16px; border-left: 1px solid var(--line) }
+@media (max-width: 1000px) { .way:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0 } }
 .way .n { font: 500 12px var(--mono); color: var(--ink-3) } .way h3 { font-size: 18px; transition: color .15s } .way p { font-size: 13.5px; color: var(--ink-2) }
 .way .go { font: 600 13px var(--body); color: var(--au-green) } .way:hover h3 { color: var(--au-green) }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,.4) }
@@ -103,13 +103,13 @@ body.home footer { color: var(--ink-3) } body.home footer a { color: var(--au-te
   <div class="core">
     <span class="mark"><i aria-hidden="true"></i>ArbLab</span>
     <h1 class="big">Find the <span class="w" id="word">edge</span></h1>
-    <p class="intro">A lab for testing betting and trading strategies on real Kalshi prediction-market prices, and for finding out which ones survive on data they've never seen.</p>
+    <p class="intro">A lab for testing arbitrage and trading strategies across Kalshi and Polymarket on real prices, fees included, and for finding out which ones survive on data they've never seen.</p>
     <div class="market" id="market" aria-live="off">
       <span class="q" id="mq">&nbsp;</span>
       <div class="bar"><span class="yes" id="myes">YES</span><span class="no" id="mno">NO</span></div>
       <span class="meta"><span>Kalshi · last price</span><span id="masof"></span></span>
     </div>
-    <div class="ctas"><a class="cta primary" href="sports.html">Enter the lab →</a><a class="cta" href="findings.html">What survived</a></div>
+    <div class="ctas"><a class="cta primary" href="arb.html">Test an arbitrage →</a><a class="cta" href="sports.html">Strategy builder</a><a class="cta" href="findings.html">What survived</a></div>
   </div>
   <span class="scroll">SCROLL</span>
 </section>
@@ -127,8 +127,9 @@ body.home footer { color: var(--ink-3) } body.home footer a { color: var(--au-te
     </div>
   </section>
 
-  <section class="sec"><span class="k">02 · Five ways in</span><h2>Pick a door</h2>
+  <section class="sec"><span class="k">02 · Six ways in</span><h2>Pick a door</h2>
     <div class="ways">
+      <a class="way" href="arb.html"><span class="n">Arbitrage</span><h3>Arbitrage lab</h3><p>Kalshi and Polymarket on one clock. Lock both sides under $1, buy the cheaper venue, or follow the one that moved first, with both venues' fees and real fill delays.</p><span class="go">Open →</span></a>
       <a class="way" href="sports.html"><span class="n">Sports</span><h3>Strategy builder</h3><p>Build a betting rule on 14 leagues: a price trigger, a team, conditions. Sweep it, save it, share it as a link.</p><span class="go">Open →</span></a>
       <a class="way" href="research.html"><span class="n">Sports</span><h3>Case studies</h3><p>Tennis set 1, NBA halftime favorites and NBA comebacks, with real scores.</p><span class="go">Open →</span></a>
       <a class="way" href="stocks.html"><span class="n">Markets</span><h3>Markets vs stocks</h3><p>336 Kalshi markets against 242 stocks: who moves first, shocks, announcements, earnings.</p><span class="go">Open →</span></a>
@@ -140,7 +141,7 @@ body.home footer { color: var(--ink-3) } body.home footer a { color: var(--au-te
   <section class="sec"><span class="k">03 · What the data says</span><h2>The short version</h2><div class="facts" id="facts"></div></section>
 
   <footer>
-    <p>Built by Adi Amlani, University of Florida (Finance &amp; Mathematics). Prices from Kalshi's public API, scores from ESPN, stock prices from Yahoo Finance. Research, not betting or investment advice. <a href="https://github.com/adiamlani130/KalshiArbitrageBettor">Source on GitHub</a>.</p>
+    <p>Built by Adi Amlani, University of Florida (Finance &amp; Mathematics). Prices from Kalshi's and Polymarket's public APIs, scores from ESPN, stock prices from Yahoo Finance. Research, not betting or investment advice. <a href="https://github.com/adiamlani130/arblab">Source on GitHub</a>.</p>
     <p id="built"></p>
   </footer>
 </div>
