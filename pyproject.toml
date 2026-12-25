@@ -1,0 +1,21 @@
+[project]
+name = "arblab"
+version = "1.0.0"
+description = "Backtest and live-run prediction-market strategies on Kalshi and Polymarket"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+dependencies = ["requests>=2.31"]
+
+[project.optional-dependencies]
+research = ["pandas", "numpy", "scikit-learn", "neat-python"]
+
+[project.scripts]
+arblab = "arblab.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["arblab", "arblab.scan"]
