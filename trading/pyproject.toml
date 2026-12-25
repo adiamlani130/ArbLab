@@ -1,0 +1,27 @@
+[project]
+name = "arbtrade"
+version = "0.1.0"
+description = "ArbLab Trading: an event-driven execution system for Kalshi and Polymarket US (paper by default)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "httpx>=0.27",        # REST (async)
+    "websockets>=13",     # streaming market data and fills
+    "cryptography>=42",   # Kalshi RSA-PSS / Ed25519 and Polymarket US Ed25519 request signing
+    "rich>=13",           # terminal dashboard
+]
+
+[project.optional-dependencies]
+dev = ["pynacl>=1.5"]     # only used by a test that cross-checks our Ed25519 signer against the SDK's
+
+[project.scripts]
+arb = "arbtrade.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/arbtrade"]
+

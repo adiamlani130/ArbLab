@@ -141,3 +141,11 @@ body { padding-top: 0 }
 .cta-tab { font: 600 13px var(--body); color: var(--ink-2); text-decoration: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--sheet) }
 .cta-tab:hover { color: var(--ink) }
 .sheet + .sheet { margin-top: 0 }
+
+/* Arbitrage lab */
+tr.on td { background: var(--accent-soft) }
+th.click { cursor: pointer; user-select: none } th.click:hover { color: var(--ink) }
+.gamecard { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg) }
+.gamehead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap }
+.chip:disabled { opacity: .45; cursor: not-allowed }
+.seg + .chips { margin-top: 2px }

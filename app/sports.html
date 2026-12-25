@@ -27,6 +27,8 @@
         <p class="hint">Build any strategy with the boxes below: pick when you bet, who you bet on, a price range, and as many conditions as you like. Or load one from the original research and tweak it.</p>
         <select id="preset" aria-label="Load a strategy from the original research"><option value="">Load a strategy from the research…</option></select>
         <div class="row2"><button class="btn" id="scratch">Start from scratch</button><button class="btn" id="copylink">Copy link to this strategy</button></div>
+        <button class="btn primary" id="export" title="Download this strategy as a file the trading program can paper trade on live Kalshi prices">Export for live paper trading</button>
+        <p class="hint" id="exportnote">Saves a <code>.arblab.json</code> file with the rule and its backtest. The trading program in <a href="https://github.com/adiamlani130/ArbLab/tree/main/trading"><code>trading/</code></a> runs it on live Kalshi prices in paper mode and compares the results with this backtest.</p>
       </section>
 
       <section class="panel" id="leaguebox" hidden>

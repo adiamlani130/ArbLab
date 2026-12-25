@@ -1,0 +1,12 @@
+{
+  "format": "arblab.strategy/1",
+  "name": "Kalshi two-team lock",
+  "kind": "arb",
+  "description": "Kalshi lists each team of a game as its own market, so YES on both teams (or NO on both) pays exactly $1. Trade when that costs less than $1 after fees. Needs only Kalshi, which makes it the easiest one to paper trade first.",
+  "arb": {
+    "mode": "taker",
+    "pairs": { "file": "pairs.toml", "families": ["kalshi"] },
+    "min_edge_cents": 1,
+    "max_contracts": 5
+  }
+}

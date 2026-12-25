@@ -2,15 +2,17 @@
 (function () {
   const PAGES = [
     { href: "index.html", label: "Home" },
+    { group: "Arbitrage" },
+    { href: "arb.html", label: "Arbitrage lab" },
     { group: "Sports" },
-    { href: "sports.html", label: "Strategy builder" },
+    { href: "sports.html", label: "Builder" },
     { href: "research.html", label: "Case studies" },
     { group: "Markets" },
-    { href: "stocks.html", label: "Markets vs stocks" },
-    { href: "strategies.html", label: "Strategies & hedging" },
+    { href: "stocks.html", label: "Vs stocks" },
+    { href: "strategies.html", label: "Hedging" },
     { group: "Results" },
     { href: "findings.html", label: "Strategy search" },
-    { href: "zoo.html", label: "Strategy zoo" },
+    { href: "zoo.html", label: "Zoo" },
     { href: "forward.html", label: "Forward test" },
   ];
   const here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
@@ -21,7 +23,7 @@
   bar.className = "sitebar";
   bar.innerHTML = `<div class="sitebar-in"><a class="brand" href="index.html"><span class="brandmark" aria-hidden="true"></span>ArbLab</a>
     <nav class="sitenav" aria-label="Site">${links}</nav>
-    <a class="gh" href="https://github.com/adiamlani130/KalshiArbitrageBettor" target="_blank" rel="noopener">GitHub ↗</a></div>`;
+    <a class="gh" href="https://github.com/adiamlani130/ArbLab" target="_blank" rel="noopener">GitHub ↗</a></div>`;
   document.body.prepend(bar);
   document.querySelectorAll("nav.pages").forEach((n) => n.remove());     // old per-page link rows
 })();

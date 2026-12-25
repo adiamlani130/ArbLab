@@ -1,0 +1,39 @@
+# arbtrade configuration. Lives in ~/.arbtrade/config.toml, never in the repository.
+# Every limit here can only make the system safer than its built-in ceilings.
+
+[general]
+mode = "paper"                       # "paper" or "live". Live also needs `arb run --live` + typing "yes".
+venues = ["kalshi", "polymarket_us"]
+market_data = "auto"                 # "auto": websocket when keys are set, else REST polling; or "ws" / "poll"
+poll_interval_s = 1.0
+
+[risk]
+max_risk_pct = 2                     # worst-case loss per trade, % of that venue's bankroll (2 is the ceiling)
+max_orders_per_minute = 30
+max_price_deviation_cents = 3        # a limit price must be within 3c of the touch
+max_book_age_ms = 2000               # never trade on a book older than this
+kill_allows_flatten = true           # with the kill switch on, still allow sells that reduce a position
+# max_open_risk_pct = 25             # optional: cap on everything at risk on one venue at once
+
+# Required before live trading: a daily loss limit per venue (dollars) ...
+[risk.daily_loss_limit_usd]
+# kalshi = 5
+# polymarket_us = 5
+
+# ... and the markets live trading may touch (shell-style patterns, case-insensitive).
+[risk.allowed_markets]
+# kalshi = ["KXNBAGAME-*", "KXNHLGAME-*", "KXNFLGAME-*"]
+# polymarket_us = ["aec-nba-*", "aec-nhl-*", "aec-nfl-*"]
+
+[paper]
+bankroll = { kalshi = 100, polymarket_us = 100 }       # starting paper cash per venue
+latency_ms = { kalshi = 120, polymarket_us = 150 }     # simulated order round trip
+
+# Fees. Kalshi's per-series schedule is read from the exchange at start-up; these are the defaults.
+[fees.kalshi]
+taker_rate = 0.07
+maker_rate = 0.0
+
+[fees.polymarket_us]
+taker_rate = 0.07                    # conservative: check Polymarket US's current sports fee and lower it
+maker_rate = 0.0
