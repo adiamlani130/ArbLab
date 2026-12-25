@@ -3,16 +3,16 @@
  "hypotheses": 5,
  "rows": [
   {
-   "bets": 1192,
+   "bets": 1195,
    "domain": "games",
    "id": "late_favorite_85_95",
-   "n": 1192,
-   "p": 0.9742,
+   "n": 1195,
+   "p": 0.9727,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.0204,
+   "roi": -0.0201,
    "status": "live",
-   "t": -1.95,
+   "t": -1.92,
    "title": "Late in any game, buy the team priced 85-95c",
    "verdict": "failing"
   },
@@ -59,19 +59,19 @@
    "verdict": "promising"
   },
   {
-   "bets": 575,
+   "bets": 577,
    "domain": "games",
    "id": "pregame_favorite_70_90",
-   "n": 575,
-   "p": 0.8957,
+   "n": 577,
+   "p": 0.8852,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.028,
+   "roi": -0.0267,
    "status": "live",
-   "t": -1.26,
+   "t": -1.2,
    "title": "Before the start, buy the favorite priced 70-90c",
    "verdict": "failing"
   }
  ],
- "updated": "2026-12-24 19:38 UTC"
+ "updated": "2026-12-25 19:36 UTC"
 }
