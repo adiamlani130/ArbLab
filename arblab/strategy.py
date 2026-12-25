@@ -69,6 +69,8 @@ class Strategy:
         self.backtest = doc.get("backtest") or {}
         if self.kind == "game":
             self._check_rule(doc.get("rule") or {})
+        elif self.kind == "arb":
+            self._check_arb(doc.get("rule") or {}, doc.get("execution") or {})
 
     @classmethod
     def load(cls, source) -> "Strategy":
@@ -105,13 +107,44 @@ class Strategy:
                          exit=dict(rule.get("exit") or {}), filters=list(rule.get("filters") or []),
                          pmin=R.num(rule.get("pmin", 1)) or 1, pmax=R.num(rule.get("pmax", 99)) or 99)
 
+    def _check_arb(self, rule: dict, execution: dict):
+        """A cross-venue rule from the Arbitrage lab (app/arb.html); arblab.arb runs it."""
+        from . import arb
+        strat = rule.get("strategy")
+        if strat not in arb.PARAMS:
+            raise StrategyError(f"unknown arb strategy {strat!r}; expected one of {sorted(arb.PARAMS)}")
+        unknown = set(rule.get("params") or {}) - set(arb.PARAMS[strat])
+        if unknown:
+            raise StrategyError(f"unknown {strat} parameter(s): {sorted(unknown)}")
+        leagues = [lg["id"] if isinstance(lg, dict) else lg for lg in rule.get("leagues") or []]
+        if not leagues:
+            raise StrategyError("an arb strategy needs at least one league")
+        self.rule = dict(rule, leagues=leagues)
+        self.execution = dict(execution)
+
+    def arb_options(self) -> dict:
+        """Engine options (arblab.arb.options) for an arb strategy: rule params plus execution settings."""
+        if self.kind != "arb":
+            raise StrategyError("arb_options() is only for kind 'arb'")
+        e = self.execution
+        named = {"delay_samples": "delay", "exec": "exec", "contracts": "contracts", "poly_fee": "polyFee",
+                 "poly_half_spread": "halfSpread", "poly_blackout_min": "polyBlackout"}
+        o = {mine: e[theirs] for theirs, mine in named.items() if theirs in e}
+        return {**(self.rule.get("params") or {}), "window": self.rule.get("window", "all"), **o}
+
+    @property
+    def grid_seconds(self) -> int:
+        return int(getattr(self, "execution", {}).get("grid_seconds", 300))
+
     # ------------------------------------------------------------------ what it trades
     @property
     def leagues(self) -> list[str]:
-        return list(self.rule["leagues"]) if self.kind == "game" else []
+        return list(self.rule["leagues"])
 
     def series(self) -> list[str]:
         """Kalshi series to watch."""
+        if self.kind == "arb":
+            return [lg["series"] for lg in self.raw["rule"]["leagues"] if isinstance(lg, dict) and lg.get("series")]
         return [LEAGUES[lg].series for lg in self.leagues]
 
     @property

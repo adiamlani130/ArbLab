@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Arbitrage lab · ArbLab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Test arbitrage strategies between Kalshi and Polymarket on the same games: locks, price gaps and lead-lag, with both venues' fees, fill delays and legging risk.">
+<meta property="og:title" content="Arbitrage lab · ArbLab">
+<meta property="og:description" content="Test Kalshi vs Polymarket arbitrage strategies on real prices, with fees, fill delays and legging risk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow" id="eyebrow">Kalshi × Polymarket · same games, one clock</span>
+    <h1>Arbitrage lab</h1>
+    <p class="lede">Test trading rules that use <b>both</b> venues on the same game. Kalshi's bid and ask and Polymarket's price sit on one time grid, so a rule can buy the cheap side, lock both sides for under $1, or follow the venue that moved first. Every trade pays both venues' fees, fills after a delay you choose, and is judged game by game.</p>
+  </header>
+
+  <div class="bench">
+    <aside class="rail">
+      <section class="panel">
+        <h3>Strategy</h3>
+        <div class="seg" id="strat" role="group" aria-label="Strategy"></div>
+        <p class="hint" id="stratnote"></p>
+      </section>
+
+      <section class="panel">
+        <h3>Rule</h3>
+        <div class="controls" id="params"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Execution</h3>
+        <div class="row2">
+          <label class="field"><span>Trade</span><select id="o-window"></select></label>
+          <label class="field"><span>Fill delay</span><select id="o-delay"></select></label>
+        </div>
+        <div class="row2">
+          <label class="field" id="execbox"><span>Orders</span>
+            <select id="o-exec"><option value="market">Market</option><option value="limit">Limit at price seen</option></select></label>
+          <label class="field"><span>Contracts per leg</span><input type="number" id="o-contracts" min="1" max="1000" step="1"></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span>Polymarket fee</span>
+            <select id="o-polyFee"><option value="us">US · 6.95%</option><option value="intl">Intl · market rate</option><option value="none">None</option></select></label>
+          <label class="field"><span>Poly half-spread (¢)</span><input type="number" id="o-halfSpread" min="0" max="10" step="0.5"></label>
+        </div>
+        <label class="field"><span>Ignore Polymarket for the first … minutes of a game</span><input type="number" id="o-polyBlackout" min="0" max="60" step="1"></label>
+        <p class="hint">Polymarket clears resting orders at the start, so its first prints are stale. Kalshi fees are 7% × price × (1 − price), rounded up per order.</p>
+      </section>
+
+      <section class="panel">
+        <h3>Data</h3>
+        <div class="seg" id="grid" role="group" aria-label="Price grid"></div>
+        <div class="chips" id="leagues"></div>
+        <p class="hint" id="datanote"></p>
+      </section>
+
+      <section class="panel">
+        <h3>Take it live</h3>
+        <div class="row2"><button class="btn" id="copylink">Copy link</button><button class="btn primary" id="export">Export strategy</button></div>
+        <p class="hint">Exports a <code>.arblab.json</code> file. The trading program in <a href="https://github.com/adiamlani130/arblab/tree/main/trading"><code>trading/</code></a> watches both order books and paper trades it. Your API keys stay on your computer; this site never asks for them.</p>
+      </section>
+    </aside>
+
+    <main class="sheet" id="out" aria-live="polite">
+      <div class="empty">Loading prices…</div>
+    </main>
+  </div>
+
+  <footer>
+    <p><b>Where the data comes from.</b> Kalshi's public API (minute candles: best bid and ask on each team's market) and Polymarket's public price history (last trade or midpoint), matched game by game on date, team codes and the winner. The grid starts an hour before the scheduled start. Polymarket keeps 1-minute history for about 10 days and 5-minute history for about two months, so the 5-minute grid has more games and the 1-minute grid is closer to real reaction times.</p>
+    <p><b>What's assumed.</b> Kalshi fills at the real ask. Polymarket has no historical order book, so a buy pays its price plus the half-spread you set. Nothing here knows how many contracts sat at those prices: a lock on 10 contracts may not exist at 100. A fill delay of 0 is a same-snapshot upper bound that no real system gets.</p>
+    <p>Research, not trading advice. Every rule you try here is one more chance to find luck: the counter above the results says how many you've tried.</p>
+  </footer>
+</div>
+
+<script src="nav.js"></script>
+<script src="data/xv_index.js"></script>
+<script src="arbengine.js"></script>
+<script src="arb.js"></script>

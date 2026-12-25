@@ -2,6 +2,8 @@
 (function () {
   const PAGES = [
     { href: "index.html", label: "Home" },
+    { group: "Arbitrage" },
+    { href: "arb.html", label: "Arbitrage lab" },
     { group: "Sports" },
     { href: "sports.html", label: "Strategy builder" },
     { href: "research.html", label: "Case studies" },
@@ -21,7 +23,7 @@
   bar.className = "sitebar";
   bar.innerHTML = `<div class="sitebar-in"><a class="brand" href="index.html"><span class="brandmark" aria-hidden="true"></span>ArbLab</a>
     <nav class="sitenav" aria-label="Site">${links}</nav>
-    <a class="gh" href="https://github.com/adiamlani130/KalshiArbitrageBettor" target="_blank" rel="noopener">GitHub ↗</a></div>`;
+    <a class="gh" href="https://github.com/adiamlani130/arblab" target="_blank" rel="noopener">GitHub ↗</a></div>`;
   document.body.prepend(bar);
   document.querySelectorAll("nav.pages").forEach((n) => n.remove());     // old per-page link rows
 })();
