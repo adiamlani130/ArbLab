@@ -1,0 +1,13 @@
+{
+  "format": "arblab.strategy/1",
+  "kind": "arb",
+  "name": "NBA cross-venue lock, 1c (Arbitrage lab export)",
+  "rule": {
+    "strategy": "lock",
+    "params": { "legA": "best", "legB": "best", "minEdge": 1 },
+    "window": "all",
+    "leagues": [{ "id": "nba", "series": "KXNBAGAME" }]
+  },
+  "execution": { "delay_samples": 1, "grid_seconds": 60, "exec": "market", "contracts": 1,
+                 "poly_fee": "us", "poly_half_spread": 1, "paper": true }
+}

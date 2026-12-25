@@ -1,0 +1,15 @@
+{
+  "format": "arblab.strategy/1",
+  "name": "Cross-venue lock (maker)",
+  "kind": "arb",
+  "description": "Rest a post-only bid on the Polymarket US leg at the highest price that still locks 1 cent per set after fees if it fills, re-price it as Kalshi moves, and buy the Kalshi leg the moment it fills.",
+  "arb": {
+    "mode": "maker",
+    "pairs": { "file": "pairs.toml", "families": ["cross"], "leagues": ["nba", "nhl", "nfl", "ncaab"] },
+    "min_edge_cents": 1,
+    "max_contracts": 5,
+    "max_book_age_ms": 1500,
+    "maker": { "rest_on": "polymarket_us", "requote_cents": 1, "min_requote_s": 2 },
+    "execution": { "hedge_max_loss_cents": 2, "hedge_timeout_s": 3, "unwind_slippage_cents": 2 }
+  }
+}

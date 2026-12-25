@@ -1,0 +1,23 @@
+{
+  "format": "arblab.strategy/1",
+  "name": "Cross-venue lock (taker)",
+  "kind": "arb",
+  "description": "Buy a team to win on one venue and the other team on the other venue whenever the pair costs at least 1 cent less than $1 after every fee, walked through the real order books.",
+  "arb": {
+    "mode": "taker",
+    "pairs": { "file": "pairs.toml", "families": ["cross"], "leagues": ["nba", "nhl", "nfl", "ncaab"] },
+    "min_edge_cents": 1,
+    "max_contracts": 5,
+    "max_slippage_cents": 0,
+    "cooldown_s": 5,
+    "max_book_age_ms": 1500,
+    "execution": {
+      "sequencing": "sequential",
+      "first_leg": "auto",
+      "hedge_max_loss_cents": 2,
+      "hedge_timeout_s": 3,
+      "unwind_slippage_cents": 2,
+      "unwind_attempts": 4
+    }
+  }
+}

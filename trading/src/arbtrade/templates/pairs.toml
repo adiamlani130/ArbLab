@@ -1,0 +1,3 @@
+# Which Kalshi market and which Polymarket US market are the same game.
+# `arb pairs discover` adds pairs here (unverified). `arb pairs verify <id>` shows both venues' rules
+# and marks a pair verified only after you type "yes". Live trading uses verified pairs only.
