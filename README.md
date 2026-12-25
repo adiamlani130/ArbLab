@@ -27,7 +27,7 @@ Your API keys never touch this repository or the website: the trading program re
 | [Strategy builder](https://adiamlani130.github.io/ArbLab/app/sports.html) | Single-venue rules on 16,834 Kalshi games in 14 leagues: price triggers, conditions, early exits, threshold sweeps, shareable links |
 | `arblab` package | The same engines in Python (`arblab.rules`, `arblab.arb`), parity-tested against the browser bet for bet; the strategy file loader (`arblab.strategy`); live runners that replay the backtest's decisions on streaming quotes (`arblab.live`, `arblab.arb_live`) |
 | `arblab scan` / `arblab watch` | Live, read-only scanners: sweep every open Kalshi and Polymarket market for locked arbitrage after fees, or watch tonight's games and log every cross-venue lock that would have cleared fees, re-checked against the order book |
-| `trading/` | The trading program: paper trading by default, a hard 2% risk cap per trade, a kill switch and a tamper-evident audit log. See `trading/README.md` |
+| `trading/` | The trading program: paper trading by default, a hard 2% risk cap per trade, a kill switch and a tamper-evident audit log. See `trading/README.md`, and `trading/docs/STRATEGY_FILES.md` for the `.arblab.json` format |
 | Research pages | Markets vs stocks, options vs Kalshi, the machine strategy search, the strategy zoo and a daily forward test (details below) |
 
 ## Quick start
@@ -55,13 +55,13 @@ The scanners size trades with the 2% rule: pass your bankroll with `--kalshi-ban
 
 ## What the arbitrage data says so far
 
-1,387 games on both venues (NBA, NFL, NHL and college football, Oct 29 to Dec 24, 2026; college basketball is being added), default settings, 6 rule variants × 3 fill delays × 2 grids = 36 tests in all:
+3,494 games on both venues (NBA, NFL, NHL, college football and college basketball, Oct 29 to Dec 24, 2026; 422 of them also on the 1-minute grid), default settings, 6 rule variants × 2 fill delays × 2 grids = 24 tests:
 
 | Rule | Filled on the same snapshot (impossible ceiling) | Filled one sample later |
 |---|---|---|
-| Lock, 5-minute grid | +6.3¢ per contract, 48 games, all winners | −4.0¢, 47 games, no winners |
-| Lock, 1-minute grid | +4.9¢, 98 of 135 games, all winners | −3.4¢, 98 games, 2% winners |
-| Gap and lead-lag (4 variants each grid) | one 5-minute variant shows +12¢ with a range from +0.6¢ to +24¢ | no variant's 95% range is above zero |
+| Lock, 5-minute grid | +7.1¢ per contract, 140 games, all winners | −2.7¢, 138 games, 7% winners |
+| Lock, 1-minute grid | +4.4¢, 225 of 422 games, all winners | −3.7¢, 225 games, 1% winners |
+| Gap and lead-lag (5 variants per grid) | no 95% range above zero | no 95% range above zero |
 
 Apparent cross-venue locks are common and vanish within a minute: they come from Polymarket's last-trade price lagging a book that has already moved, so nothing is there to buy. The live watcher found the same thing from the other side: on a 3-hour NBA night, 121 apparent locks in Kalshi's market list were re-read from the order book within a tenth of a second, and none were still there. The lab is the place to check whether that changes for other leagues, quieter hours or faster fills.
 
@@ -78,6 +78,8 @@ The most important checks look for **leakage**, a strategy using information it 
 - **Live runners:** stored games are replayed quote by quote through `arblab.arb_live` and `arblab.live`; the live buys and sells must be the backtest's, at the same sample and price.
 - **Sports engine:** 500+ bets on random price paths; every price after the fill is rewritten and the result flipped, and no bet may change. The Python port must match the browser bet for bet on 13 rules across four leagues.
 - **Machine search and markets pages:** scrambled futures must not change any decision; a deliberately leaky canary must change.
+
+The trading program has its own offline suite (no keys, no orders): `cd trading && pip install -e . && PYTHONPATH=.. python -m unittest`. CI runs both.
 
 [docs/LEAKAGE.md](docs/LEAKAGE.md) lists every leak found and fixed.
 

@@ -9,5 +9,12 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
-      - run: pip install numpy
-      - run: python -m unittest discover tests -v
+      - run: pip install -e . numpy
+      - name: Lab and engines
+        run: python -m unittest discover tests -v
+      - name: Trading program (offline: no keys, no orders)
+        if: hashFiles('trading/pyproject.toml') != ''
+        working-directory: trading
+        run: |
+          pip install -e .
+          PYTHONPATH=.. python -m unittest -v
