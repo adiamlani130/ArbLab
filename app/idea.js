@@ -24,7 +24,24 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.round(v)));
   function whoIn(s) { for (const [id, re] of WHO) if (re.test(s)) return id; return null; }
 
+  // Split "buy X, and then buy Y" into its separate bets. Each part is tested on its own; leagues carry over.
+  const THEN = /\s*(?:,\s*)?(?:\band then\b|\bthen\b|\band also\b|\bplus\b|;)\s*/i;
+  const VERB = /\b(buy|back|bet|take|grab|fade|pick|ride|hammer|go with)\b/i;
   function parse(text) {
+    const pieces = String(text || "").split(THEN).map((x) => x.trim()).filter(Boolean);
+    const parts = [];
+    for (const piece of pieces) {
+      if (parts.length && VERB.test(piece)) parts.push(piece);
+      else if (parts.length) parts[parts.length - 1] += " then " + piece;
+      else parts.push(piece);
+    }
+    const first = parseOne(parts[0] || "", null);
+    const rest = parts.slice(1).map((x) => Object.assign({ text: x }, parseOne(x, first.rule.leagues)));
+    if (rest.length) first.missed.unshift(`Your idea has ${rest.length + 1} separate bets. One test covers one bet, so this tests the first (“${parts[0]}”). Use the button${rest.length > 1 ? "s" : ""} below to test the other${rest.length > 1 ? "s" : ""}.`);
+    return Object.assign(first, { text: parts[0] || "", also: rest });
+  }
+
+  function parseOne(text, inherit) {
     const raw = String(text || ""), t = " " + raw.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ") + " ";
     const heard = [], missed = [];
     const rule = { moment: "pre", side: "fav", params: {}, pmin: 1, pmax: 99, exit: {}, filters: [], leagues: null };
@@ -36,13 +53,15 @@
       for (const [id, re] of Object.entries(LEAGUES)) if (re.test(t)) lg.push(id);
       for (const [w, ids] of Object.entries(SPORTS)) if (new RegExp("(?<!college )\\b" + w + "\\b").test(t)) ids.forEach((i) => lg.includes(i) || lg.push(i));
     }
+    if (!lg.length && inherit) lg = inherit.slice();
     if (lg.length) { rule.leagues = lg; heard.push(lg.length === 14 ? "In every league." : `In ${lg.map((l) => LABEL[l]).join(", ")}.`); }
     const L0 = (lg[0] || "nba");
 
     // ---- things the data can't see (prices only, no scores or player stats)
-    const SCORE = /\b(scores?|scored|points?|goals?|touchdowns?|td|runs?|baskets?|first blood|lead by|up by|down by|quarterback|injur\w*|players?|props?|spread|over\/under|totals?|rebounds?|assists?|weather)\b/;
+    // Game events. Kalshi's price history has no scoreboard or fight stats, and public fight stats count strikes per
+    // round, not which came first, so none of these can be timed. The closest test is a sudden price move.
+    const SCORE = /\b(scores?|scored|scoring|points?|goals?|touchdowns?|td|runs?|baskets?|first blood|lead by|up by|down by|quarterback|injur\w*|players?|props?|spread|over\/under|totals?|rebounds?|assists?|weather|(?:significant )?strikes?|knock ?downs?|knocks? (?:him |her |them )?down|takedowns?|submissions?|punch(?:es)?|kicks?|aces?|breaks? (?:of )?serve|home ?runs?|homers?|sacks?|interceptions?|fouls?|red cards?|yellow cards?|corners?|possession)\b/;
     const m0 = t.match(SCORE);
-    if (m0) missed.push(`“${m0[1]}”: the data has prices only, not scores or stats. A team's price falling is the market's read of the score, so try a price move instead (for example “when the favorite drops 15¢ in 10 minutes”).`);
     if (/\b(arbitrage|arb|polymarket)\b/.test(t)) missed.push("Bets across Kalshi and Polymarket are tested on the Arbitrage page; this builder uses Kalshi prices.");
 
     // ---- when you bet
@@ -72,6 +91,19 @@
     } else if (/\b(1st|first) (quarter|period|half|inning)\b|\bearly in (the|a) (game|match)\b/.test(t)) {
       rule.moment = "t"; rule.params = { t: Math.round(DUR[L0] * 0.15) };
       heard.push(`“Early in the game” is read as minute ${rule.params.t} of a typical ${LABEL[L0]} game.`);
+    } else if (m0) {
+      // Closest price version of "when X happens": the first sudden drop in either side's price. The side that drops is
+      // the one the event went against, so "whoever does NOT land / score" is that side, and "whoever lands" the other.
+      const fight = lg.length && lg.every((l) => ["ufc", "atp", "wta"].includes(l));
+      const neg = /\b(not|n't|never|fails? to|doesn'?t|don'?t|without)\b/.test(t);
+      const vb = t.match(/\b(?:buy|back|bet(?: on)?|take|grab|go with|pick|ride|hammer)\s+(?:the\s+|a\s+|on\s+)?([\w' ]{0,30})/);
+      const who = (vb && whoIn(" " + vb[1] + " ")) || "either";
+      watch = who; trig = true;
+      rule.moment = neg ? "crash" : "spike";
+      rule.params = { w: who, x: fight ? 5 : 8, m: fight ? 2 : 5 };
+      rule._event = true;
+      const whoTxt = who === "either" ? "either side" : WHO_LABEL[who];
+      missed.push(`“${m0[1]}”: the builder's data has prices, not ${fight ? "fight stats" : "scores or stats"}${fight ? ", and public fight stats only count strikes per round, not which one came first" : ""}. So this tests the closest price version: the first time ${whoTxt}'s price ${neg ? "drops" : "jumps"} ${rule.params.x}¢ within ${rule.params.m} minutes (the market reacting to something going ${neg ? "against" : "for"} them), then buying ${who === "either" ? "that side" : "them"}.`);
     } else if (/\b(an?|one|1) ?hours? before\b/.test(t)) rule.moment = "h1";
     else if (/\b(a day|24 ?hours?|the (day|night) before)\b/.test(t)) rule.moment = "h24";
     else rule.moment = "pre";
@@ -92,6 +124,7 @@
       const w = target && target !== "either" ? target : whoIn(t);
       rule.side = w && w !== "either" ? w : "fav";
     }
+    if (rule._event) { rule.side = "trig"; delete rule._event; }
     if (fade && !trig && rule.moment !== "t") { rule.side = { fav: "dog", dog: "fav", home: "away", away: "home" }[rule.side] || rule.side; }
     void pronoun;
 
@@ -129,8 +162,8 @@
     if (rule.filters.length) heard.push(rule.filters.map((f) => f.key === "pick_home" ? (f.val ? "Only when your pick is at home." : "Only when your pick is on the road.")
       : `Only when the favorite was ${Math.round(f.min * 100)}–${Math.round(f.max * 100)}¢ before the start.`).join(" "));
 
-    if (!trig && rule.moment === "pre" && !/\b(before|pre-?game|pregame|start|tip|kick ?off|puck drop|opening)\b/.test(t) && !verb)
-      missed.push("I couldn't find when to bet, so I used “just before the start”. Try words like “when the favorite falls to 30¢” or “30 minutes into the game”.");
+    if (!trig && rule.moment === "pre" && !/\b(before|pre-?game|pregame|start|tip|kick ?off|puck drop|opening)\b/.test(t))
+      heard.push("No timing given, so this bets just before the start. You can say things like “when the favorite falls to 30¢” or “30 minutes into the game”.");
     return { rule, heard, missed };
   }
 

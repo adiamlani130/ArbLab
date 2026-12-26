@@ -458,15 +458,25 @@
   window.ARBLAB_APPLY = applyRule;
   const ideaBox = $("idea");
   if (ideaBox && window.ARBLAB_IDEA) {
-    const run = () => {
-      const txt = ideaBox.value.trim(); if (!txt) { ideaBox.focus(); return; }
-      const out = window.ARBLAB_IDEA.parse(txt), said = applyRule(out.rule);
+    // Shows what was tested for one part of the idea, with buttons for the idea's other bets.
+    let last = null;
+    const show = (k) => {
+      const parts = [last].concat(last.also), cur = parts[k], said = applyRule(cur.rule);
       const lgs = ds().leagues.filter((l) => ds().on[l]).map((l) => ds().meta[l].label);
-      $("ideaout").innerHTML = `<p><b>Testing:</b> ${esc(said)} <span class="hint">${esc(lgs.length === ds().leagues.length ? "Every league." : lgs.join(", ") + ".")}</span></p>
-        ${out.heard.length ? `<ul>${out.heard.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
-        ${out.missed.length ? `<ul class="miss">${out.missed.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+      const missed = cur.missed;
+      $("ideaout").innerHTML = `${parts.length > 1 ? `<p><b>Bet ${k + 1} of ${parts.length}:</b> “${esc(cur.text)}”</p>` : ""}
+        <p><b>Testing:</b> ${esc(said)} <span class="hint">${esc(lgs.length === ds().leagues.length ? "Every league." : lgs.join(", ") + ".")}</span></p>
+        ${cur.heard.length ? `<ul>${cur.heard.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+        ${missed.length ? `<ul class="miss">${missed.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+        ${parts.length > 1 ? `<div class="row">${parts.map((p, j) => `<button class="btn${j === k ? " primary" : ""}" data-part="${j}">${j === k ? "Showing" : "Test"} bet ${j + 1}: ${esc(p.text.length > 48 ? p.text.slice(0, 46) + "…" : p.text)}</button>`).join("")}</div>
+          <p class="hint">Each bet is tested on its own, $10 each. Running both together makes the sum of the two results.</p>` : ""}
         <p class="hint">Not what you meant? Change the boxes below; the result updates as you go.</p>`;
       $("ideaout").hidden = false;
+      $("ideaout").querySelectorAll("[data-part]").forEach((b) => b.addEventListener("click", () => show(+b.dataset.part)));
+    };
+    const run = () => {
+      const txt = ideaBox.value.trim(); if (!txt) { ideaBox.focus(); return; }
+      last = window.ARBLAB_IDEA.parse(txt); show(0);
       document.querySelector(".sheet").scrollIntoView({ behavior: "smooth", block: "start" });
     };
     $("ideago").addEventListener("click", run);

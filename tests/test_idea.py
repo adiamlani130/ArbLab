@@ -25,12 +25,13 @@ CASES = {
     "soccer favorites before kickoff":
         dict(moment="pre", side="fav", leagues=["epl", "ucl", "laliga", "mls"]),
 }
+UFC = "in UFC, buy the favorite, and then buy whoever does not land the first significant strike"
 MOMENTS = {"pre", "h1", "h24", "t", "below", "above", "drop", "rise", "crash", "spike"}
 
 class DescribeYourIdea(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        sentences = list(CASES) + ["buy NBA favorites and take the underdog if they score first", "hockey underdogs"]
+        sentences = list(CASES) + ["buy NBA favorites and take the underdog if they score first", "hockey underdogs", UFC]
         try: out = subprocess.run(["node", os.path.join(HERE, "idea_harness.js"), json.dumps(sentences)], capture_output=True, text=True, timeout=60)
         except FileNotFoundError: raise unittest.SkipTest("node is not installed")
         if out.returncode: raise AssertionError(out.stderr[-600:])
@@ -51,7 +52,18 @@ class DescribeYourIdea(unittest.TestCase):
     def test_missing_timing_is_explained(self):
         r = self.r["hockey underdogs"]
         self.assertEqual((r["rule"]["moment"], r["rule"]["side"], r["rule"]["leagues"]), ("pre", "dog", ["nhl"]))
-        self.assertTrue(r["missed"])
+        self.assertTrue(any("just before the start" in h for h in r["heard"]))
+
+    def test_two_bets_are_split_and_a_strike_becomes_the_closest_price_move(self):
+        r = self.r[UFC]
+        self.assertEqual((r["rule"]["moment"], r["rule"]["side"], r["rule"]["leagues"]), ("pre", "fav", ["ufc"]))
+        self.assertTrue(any("2 separate bets" in m for m in r["missed"]))
+        self.assertEqual(len(r["also"]), 1)
+        second = r["also"][0]
+        self.assertEqual(second["rule"]["leagues"], ["ufc"])                        # league carries over
+        self.assertEqual((second["rule"]["moment"], second["rule"]["side"]), ("crash", "trig"))   # buy the one that got hit
+        self.assertEqual(second["rule"]["params"], {"w": "either", "x": 5, "m": 2})
+        self.assertTrue(any("strike" in m for m in second["missed"]))
 
 if __name__ == "__main__":
     unittest.main()
