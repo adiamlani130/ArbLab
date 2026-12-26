@@ -78,12 +78,19 @@ class PublicData:
         return s.get("fee_type", "quadratic"), D(s.get("fee_multiplier"), "1")
 
     # ------------------------------------------------------------------ Polymarket US
-    async def poly_markets(self, *, page: int = 200, max_pages: int = 25) -> list[dict]:
-        """Every active, open Polymarket US market."""
+    async def poly_markets(self, *, page: int = 200, max_pages: int = 25,
+                           market_types: str | None = None) -> list[dict]:
+        """Every active, open Polymarket US market (``market_types="moneyline"`` for game winners).
+
+        The unfiltered list holds tens of thousands of futures and props, so game markets
+        fall past any sensible page limit unless the type filter is used.
+        """
         out = []
         for n in range(max_pages):
-            res = await self.poly.request("GET", "/v1/markets", params={
-                "active": "true", "closed": "false", "limit": page, "offset": n * page})
+            params = {"active": "true", "closed": "false", "limit": page, "offset": n * page}
+            if market_types:
+                params["marketTypes"] = market_types
+            res = await self.poly.request("GET", "/v1/markets", params=params)
             batch = res.get("markets", [])
             out += batch
             if len(batch) < page:

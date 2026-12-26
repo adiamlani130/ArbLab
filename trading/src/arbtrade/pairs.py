@@ -163,22 +163,46 @@ def match_game(league: str, event: dict, poly_markets: list[dict]) -> Pair | Non
     for pm in poly_markets:
         slug = pm.get("slug", "")
         parts = slug.split("-")
-        if not slug.endswith(day.isoformat()) or (code and code not in parts[:3]):
+        when = re.search(r"\d{4}-\d{2}-\d{2}", slug)       # slugs may carry a suffix such as -v2
+        if not when or when.group(0) != day.isoformat() or (code and code not in parts[:3]):
             continue
-        body = parts[:-3]                                   # drop the yyyy-mm-dd tail
-        text = " ".join([slug, pm.get("title", ""), str((pm.get("team") or {}).get("name", ""))]).lower()
-        hit_a = ca in body or bool(_tokens(na) & _tokens(text))
-        hit_b = cb in body or bool(_tokens(nb) & _tokens(text))
-        if not (hit_a and hit_b):
-            continue
-        # Polymarket US: "the first team in the slug is always the long/YES side".
-        try:
-            first = next(t for t in body[2:] if t in (ca, cb))
-        except StopIteration:
-            continue                                        # names matched but codes don't: leave it for a person
-        score = (ca in body) + (cb in body)
+        body = slug[:when.start()].strip("-").split("-")
+        sides = [s for s in pm.get("marketSides") or [] if isinstance(s.get("team"), dict)]
+        if len(sides) == 2:
+            # Team records name each side and which one is long (YES). Codes differ between the
+            # venues (Kalshi GSW / Polymarket US gs), so match on codes or on team names.
+            def fit(code_, name_, side):
+                t = side["team"]
+                codes = {str(t.get(k) or "").lower() for k in ("abbreviation", "displayAbbreviation")}
+                names = _tokens(" ".join(str(t.get(k) or "") for k in ("name", "alias", "safeName")))
+                return 2 * (code_ in codes) + bool(_tokens(name_) & names)
+            straight = (fit(ca, na, sides[0]), fit(cb, nb, sides[1]))
+            crossed = (fit(ca, na, sides[1]), fit(cb, nb, sides[0]))
+            if min(straight) > 0 and (min(crossed) == 0 or sum(straight) >= sum(crossed)):
+                order = sides                               # order[0] is team A's side
+            elif min(crossed) > 0:
+                order = sides[::-1]
+            else:
+                continue
+            if order[0].get("long") == order[1].get("long"):
+                continue                                    # can't tell which side is YES: leave it for a person
+            score = 10 + max(sum(straight), sum(crossed))
+            yes = "a" if order[0].get("long") else "b"
+        else:
+            text = " ".join([slug, pm.get("title", ""), str((pm.get("team") or {}).get("name", ""))]).lower()
+            hit_a = ca in body or bool(_tokens(na) & _tokens(text))
+            hit_b = cb in body or bool(_tokens(nb) & _tokens(text))
+            if not (hit_a and hit_b):
+                continue
+            # Polymarket US: "the first team in the slug is always the long/YES side".
+            try:
+                first = next(t for t in body[2:] if t in (ca, cb))
+            except StopIteration:
+                continue                                    # names matched but codes don't: leave it for a person
+            score = (ca in body) + (cb in body)
+            yes = "a" if first == ca else "b"
         if score > best_score:
-            best, best_score = (pm, "a" if first == ca else "b"), score
+            best, best_score = (pm, yes), score
     if best is None:
         return None
     pm, yes = best
