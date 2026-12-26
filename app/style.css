@@ -149,3 +149,33 @@ th.click { cursor: pointer; user-select: none } th.click:hover { color: var(--in
 .gamehead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap }
 .chip:disabled { opacity: .45; cursor: not-allowed }
 .seg + .chips { margin-top: 2px }
+
+/* Plain-language explainers shared by every page: a short "how it works" strip and folded details. */
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; counter-reset: how; margin: 0; padding: 0; list-style: none }
+.how li { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 12px 46px; position: relative; color: var(--ink-2); font-size: 14px }
+.how li b { color: var(--ink); display: block; font-weight: 600 }
+.how li::before { counter-increment: how; content: counter(how); position: absolute; left: 14px; top: 12px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent); font: 600 12px/22px var(--mono); text-align: center }
+.sheet .how li { background: var(--bg); border-color: transparent }
+details.more { border: 1px solid var(--line); border-radius: 12px; background: var(--sheet); padding: 0 16px }
+details.more > summary { cursor: pointer; padding: 12px 0; font: 600 14px var(--body); color: var(--ink-2); list-style-position: inside }
+details.more[open] > summary { border-bottom: 1px solid var(--line-2); margin-bottom: 12px }
+details.more > :last-child { margin-bottom: 14px }
+details.more.inpanel { border: 0; padding: 0; background: transparent }
+details.more.inpanel > summary { padding: 4px 0 }
+footer details.more { background: transparent }
+.verdict { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; background: var(--line-2); font-size: 15px }
+.verdict b.v { font: 700 13px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 6px 8px; border-radius: 6px; white-space: nowrap; flex: none }
+.verdict.good { background: var(--good-soft) } .verdict.good b.v { background: var(--good); color: var(--sheet) }
+.verdict.bad { background: var(--bad-soft) } .verdict.bad b.v { background: var(--bad); color: var(--sheet) }
+.verdict.warn { background: var(--warn-soft) } .verdict.warn b.v { background: var(--warn); color: var(--sheet) }
+.idea { display: grid; gap: 10px; background: var(--sheet); border: 2px solid var(--accent); border-radius: 14px; padding: 16px }
+.idea textarea { width: 100%; min-height: 64px; resize: vertical; font: 16px/1.4 var(--body); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); color: var(--ink) }
+.idea .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.idea .ex { font-size: 13px; border-radius: 999px }
+.idea ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px }
+.idea .miss { color: var(--warn) }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px }
+.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 8px; align-content: start }
+.card .big { font: 600 30px/1.1 var(--mono) }
+.card a.go { font-weight: 600; color: var(--accent); text-decoration: none }

@@ -1,64 +1,8 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Markets vs Stocks · ArbLab</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Test whether Kalshi prediction-market prices lead, lag or move with stocks: lead-lag, lag trades, hourly shocks, announcements and a pair scanner.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css">
-
-<div class="wrap">
-  <header class="top">
-    <span class="eyebrow">Kalshi probabilities · Yahoo Finance prices</span>
-    <h1>Markets vs Stocks</h1>
-    <p class="lede">When a prediction market reprices a Fed cut, a tariff ruling or a shutdown, do the stocks that should care move first, at the same time, or late? Pick a Kalshi market and a stock, then test it six ways.</p>
-  </header>
-
-  <div class="bench">
-    <aside class="rail">
-      <section class="panel">
-        <h3>Pair</h3>
-        <label class="field"><span>Theme</span><select id="theme"></select></label>
-        <label class="field"><span>Kalshi market</span><select id="sig"></select></label>
-        <label class="field"><span>Stock or ETF</span><select id="tk"></select></label>
-        <label class="field"><span>Measure the stock</span><select id="hedge"><option value="0">On its own</option><option value="1">Against the S&amp;P 500 (minus SPY)</option></select></label>
-        <p class="hint" id="pairnote"></p>
-      </section>
-      <section class="panel" id="rulepanel">
-        <h3>Lag-trade rule</h3>
-        <div class="row2">
-          <label class="field"><span>Kalshi moves at least (pts)</span><input type="number" id="thr" min="1" max="60" step="0.5"></label>
-          <label class="field"><span>Over (days)</span><input type="number" id="look" min="1" max="10"></label>
-        </div>
-        <label class="field"><span>When the probability rises, the stock should</span>
-          <select id="dir"><option value="auto">Follow its past link (learned from earlier days only)</option><option value="up">Rise</option><option value="down">Fall</option></select></label>
-        <label class="field"><span>Only if the stock has moved less than (%) that way</span><input type="number" id="gap" step="0.25" placeholder="any"></label>
-        <div class="row2">
-          <label class="field"><span>Buy or short at</span><select id="entry"><option value="open">Next day's open</option><option value="open2">The open two days later</option></select></label>
-          <label class="field"><span>Hold (trading days)</span><input type="number" id="hold" min="1" max="30"></label>
-        </div>
-        <div class="row2">
-          <label class="field"><span>Cost each way (%)</span><input type="number" id="cost" min="0" max="1" step="0.01"></label>
-          <label class="field"><span>Apply to</span><select id="scope"><option value="one">This market, this stock</option><option value="stocks">This market, all linked stocks</option><option value="sigs">All markets in theme, this stock</option><option value="all">All markets in theme, all linked stocks</option></select></label>
-        </div>
-        <p class="hint">Probabilities are read at 4:00pm New York time, the stock close, so the earliest trade is the next day's open. Trading at the 4pm close itself would use the signal before you could see it.</p>
-      </section>
-    </aside>
-
-    <main class="sheet">
-      <div class="tabs" role="tablist" id="tabs"></div>
-      <div id="view"></div>
-    </main>
-  </div>
-
-  <footer>
-    <p><b>Where the data comes from.</b> Kalshi probabilities are hourly prices from Kalshi's public API (the bid/ask midpoint when the spread is 6¢ or less, otherwise the last trade). Only markets with at least 20,000 contracts traded and two weeks of life are included. Stock prices are Yahoo Finance daily opens and dividend-adjusted closes, plus hourly bars for the shock study.</p>
-    <p><b>How to read it.</b> A link between a market and a stock is evidence, not proof. Hundreds of pairs are tested here, so some will look strong by luck. Trust a result more when it survives a cost, a hedge, both halves of the sample and other stocks in the same theme.</p>
-    <p>Research, not investment advice. <span id="built"></span></p>
-  </footer>
-</div>
-
-<script src="nav.js"></script>
-<script src="data/stocks.js"></script>
-<script src="stocks.js"></script>
+<title>Hedging · ArbLab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=strategies.html#lead">
+<link rel="canonical" href="strategies.html#lead">
+<p>"Vs stocks" is now the <a href="strategies.html#lead">Who moves first</a> tab of the Hedging page.</p>

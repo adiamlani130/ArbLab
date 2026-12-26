@@ -14,9 +14,16 @@
 <div class="wrap">
   <header class="top">
     <span class="eyebrow" id="eyebrow">Kalshi × Polymarket · same games, one clock</span>
-    <h1>Arbitrage lab</h1>
-    <p class="lede">Test trading rules that use <b>both</b> venues on the same game. Kalshi's bid and ask and Polymarket's price sit on one time grid, so a rule can buy the cheap side, lock both sides for under $1, or follow the venue that moved first. Every trade pays both venues' fees, fills after a delay you choose, and is judged game by game.</p>
+    <h1>Arbitrage</h1>
+    <p class="lede">The same game is sold on two sites, Kalshi and Polymarket, and their prices don't always agree. This page replays real past games to check whether you could have made money from that, after both sites' fees.</p>
   </header>
+
+  <ol class="how" aria-label="How an arbitrage works">
+    <li><b>One game, two sites</b>Kalshi and Polymarket both sell “Will the Lakers win?”.</li>
+    <li><b>Buy both teams, on different sites</b>Lakers on one for 45¢, Celtics on the other for 50¢: 95¢ in total.</li>
+    <li><b>One of them pays $1, whoever wins</b>So you keep 5¢, minus fees. That's a “lock”.</li>
+    <li><b>The catch: speed</b>Gaps close in seconds. The results show what was left by the time a real order would fill.</li>
+  </ol>
 
   <div class="bench">
     <aside class="rail">
@@ -31,8 +38,9 @@
         <div class="controls" id="params"></div>
       </section>
 
-      <section class="panel">
-        <h3>Execution</h3>
+      <details class="more">
+        <summary>Advanced: order type, fill delay, fees</summary>
+      <section class="panel" style="border:0;padding:0">
         <div class="row2">
           <label class="field"><span>Trade</span><select id="o-window"></select></label>
           <label class="field"><span>Fill delay</span><select id="o-delay"></select></label>
@@ -50,16 +58,17 @@
         <label class="field"><span>Ignore Polymarket for the first … minutes of a game</span><input type="number" id="o-polyBlackout" min="0" max="60" step="1"></label>
         <p class="hint">Polymarket clears resting orders at the start, so its first prints are stale. Kalshi fees are 7% × price × (1 − price), rounded up per order.</p>
       </section>
+      </details>
 
       <section class="panel">
-        <h3>Data</h3>
+        <h3>Which games</h3>
         <div class="seg" id="grid" role="group" aria-label="Price grid"></div>
         <div class="chips" id="leagues"></div>
         <p class="hint" id="datanote"></p>
       </section>
 
       <section class="panel">
-        <h3>Take it live</h3>
+        <h3>Try it live (no real money)</h3>
         <div class="row2"><button class="btn" id="copylink">Copy link</button><button class="btn primary" id="export">Export strategy</button></div>
         <p class="hint">Exports a <code>.arblab.json</code> file. The trading program in <a href="https://github.com/adiamlani130/ArbLab/tree/main/trading"><code>trading/</code></a> watches both order books and paper trades it. Your API keys stay on your computer; this site never asks for them.</p>
       </section>
@@ -71,8 +80,10 @@
   </div>
 
   <footer>
+    <details class="more"><summary>Where the data comes from and what's assumed</summary>
     <p><b>Where the data comes from.</b> Kalshi's public API (minute candles: best bid and ask on each team's market) and Polymarket's public price history (last trade or midpoint), matched game by game on date, team codes and the winner. The grid starts an hour before the scheduled start. Polymarket keeps 1-minute history for about 10 days and 5-minute history for about two months, so the 5-minute grid has more games and the 1-minute grid is closer to real reaction times.</p>
     <p><b>What's assumed.</b> Kalshi fills at the real ask. Polymarket has no historical order book, so a buy pays its price plus the half-spread you set. Nothing here knows how many contracts sat at those prices: a lock on 10 contracts may not exist at 100. A fill delay of 0 is a same-snapshot upper bound that no real system gets.</p>
+    </details>
     <p>Research, not trading advice. Every rule you try here is one more chance to find luck: the counter above the results says how many you've tried.</p>
   </footer>
 </div>

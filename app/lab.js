@@ -256,7 +256,15 @@
       return s ? `<tr><td>${a}–${b}¢ <span class="hint">(${odds(a / 100)} to ${odds(Math.min(.99, b / 100))})</span></td><td class="n">${s.n}</td><td class="n">${(s.won * 100).toFixed(1)}%</td><td class="n ${s.roi >= 0 ? "pos" : "neg"}">${pct(s.roi)}</td></tr>` : "";
     }).join("");
     const recent = B.slice(-60).reverse().map((b) => `<tr><td>${esc(b.r.date)}</td><td>${esc(b.r.match)}</td><td>${esc(b.pick)}</td><td class="n">${Math.round(b.p * 100)}¢ <span class="hint">${odds(b.p)}</span></td><td>${b.sell != null ? "Sold " + Math.round(b.sell * 100) + "¢" : b.won ? "Won" : "Lost"}</td><td class="n ${b.net >= 0 ? "pos" : "neg"}">${money(b.net)}</td></tr>`).join("");
+    // One plain verdict first, for someone who reads nothing else.
+    const verdict = st.n < 30 ? ["warn", "Too few bets", `Only ${st.n} bets matched, which is too few to tell skill from luck. Widen the price range or add leagues.`]
+      : st.lo > 0 && st.r1 > 0 && st.r2 > 0 ? ["good", "Promising", "It made money, the profit is unlikely to be luck, and it worked in both halves of the data. Before real money, it still needs to work on new games (see Results)."]
+      : st.lo > 0 ? ["warn", "Mixed", "It made money overall, but only in one half of the data. That often means luck."]
+      : st.hi < 0 ? ["bad", "Loses money", "Even the most generous reading loses money after fees. Don't trade this."]
+      : st.roi > 0 ? ["warn", "Could be luck", "It made a little money, but a result this size happens by chance all the time. Not proven."]
+      : ["bad", "Loses money", "It lost money after fees. The loss could partly be bad luck, but there's no sign of an edge."];
     v.innerHTML = `<div style="display:grid;gap:16px">
+      <div class="verdict ${verdict[0]}"><b class="v">${verdict[1]}</b><span>${verdict[2]}</span></div>
       <p class="headline">Betting <b>${esc(sideLabel())}</b> ${esc(momentLabel())}${esc(exitLabel())} in <b>${st.n.toLocaleString()}</b> ${ds().unit} would have ${st.net >= 0 ? "made" : "lost"} <b class="${st.net >= 0 ? "pos" : "neg"}">${money(st.net).replace(/^[+−]/, "")}</b> on $${st.staked.toLocaleString()} staked, a <b class="${st.roi >= 0 ? "pos" : "neg"}">${pct(st.roi)}</b> return.</p>
       ${compare}
       <div class="tiles">
@@ -434,5 +442,36 @@
                        params: Object.assign({}, p.params), exit: Object.assign({}, p.exit), pmin: p.pmin || 1, pmax: p.pmax || 99, from: p.from || "", to: p.to || "" });
   }
   window.addEventListener("hashchange", () => { if (fromHash()) render(); });
+
+  // ---------------------------------------------------------------- "describe your idea" (app/idea.js)
+  // Applies a parsed rule to the builder and runs it. Returns the rule as the builder reads it back.
+  function applyRule(r) {
+    if (MODE !== "build") return null;
+    Object.assign(S, { moment: r.moment, side: r.side, params: Object.assign({}, r.params), pmin: r.pmin, pmax: r.pmax,
+                       exit: Object.assign({}, r.exit), filters: r.filters.map((f) => Object.assign({}, f)),
+                       from: "", to: "", take: "all", preset: null, tab: "bet" });
+    if (r.leagues && r.leagues.length && ds().leagues) { const on = ds().on; ds().leagues.forEach((l) => (on[l] = r.leagues.includes(l))); }
+    if (!sides().some((x) => x.id === S.side)) S.side = sides()[0].id;
+    render();
+    return `${sideLabel()[0].toUpperCase() + sideLabel().slice(1)}, ${momentLabel()}${exitLabel()}${S.pmin > 1 || S.pmax < 99 ? `, when the price you pay is ${S.pmin}–${S.pmax}¢` : ""}.`;
+  }
+  window.ARBLAB_APPLY = applyRule;
+  const ideaBox = $("idea");
+  if (ideaBox && window.ARBLAB_IDEA) {
+    const run = () => {
+      const txt = ideaBox.value.trim(); if (!txt) { ideaBox.focus(); return; }
+      const out = window.ARBLAB_IDEA.parse(txt), said = applyRule(out.rule);
+      const lgs = ds().leagues.filter((l) => ds().on[l]).map((l) => ds().meta[l].label);
+      $("ideaout").innerHTML = `<p><b>Testing:</b> ${esc(said)} <span class="hint">${esc(lgs.length === ds().leagues.length ? "Every league." : lgs.join(", ") + ".")}</span></p>
+        ${out.heard.length ? `<ul>${out.heard.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+        ${out.missed.length ? `<ul class="miss">${out.missed.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+        <p class="hint">Not what you meant? Change the boxes below; the result updates as you go.</p>`;
+      $("ideaout").hidden = false;
+      document.querySelector(".sheet").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    $("ideago").addEventListener("click", run);
+    ideaBox.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); run(); } });
+    document.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => { ideaBox.value = b.dataset.example; run(); }));
+  }
   render();
 })();

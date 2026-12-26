@@ -24,11 +24,13 @@ Your API keys never touch this repository or the website: the trading program re
 | Part | What it does |
 |---|---|
 | [Arbitrage lab](https://adiamlani130.github.io/ArbLab/app/arb.html) | Kalshi and Polymarket prices for the same games on one clock (NBA, NFL, NHL, college football and basketball). Test **locks** (buy both sides for under $1 across venues or within Kalshi), **gaps** (buy the venue that's cheaper than the other's fair price) and **lead-lag** (follow the venue that moved first). Every result shows how it changes with the fill delay, per-game charts of both books, and how many variants you've tried |
-| [Strategy builder](https://adiamlani130.github.io/ArbLab/app/sports.html) | Single-venue rules on 16,834 Kalshi games in 14 leagues: price triggers, conditions, early exits, threshold sweeps, shareable links |
+| [Strategy builder](https://adiamlani130.github.io/ArbLab/app/sports.html) | Type a betting idea in plain words ("in the NBA, buy the favorite when it falls to 30 cents") and it is tested on 16,834 Kalshi games in 14 leagues, with a one-line verdict. The boxes underneath fine-tune it: price triggers, conditions, early exits, shareable links |
+| [Hedging](https://adiamlani130.github.io/ArbLab/app/strategies.html) | Use a Kalshi contract to soften a stock's bad days, bet on Kalshi when the options market disagrees, and see whether Kalshi or a stock moves first. Each tab opens with how it works in three steps |
+| [Results](https://adiamlani130.github.io/ArbLab/app/results.html) | Everything tested so far on one page: the daily forward test on new games, plus one-line summaries of the strategy search, the zoo and the case studies |
 | `arblab` package | The same engines in Python (`arblab.rules`, `arblab.arb`), parity-tested against the browser bet for bet; the strategy file loader (`arblab.strategy`); live runners that replay the backtest's decisions on streaming quotes (`arblab.live`, `arblab.arb_live`) |
 | `arblab scan` / `arblab watch` | Live, read-only scanners: sweep every open Kalshi and Polymarket market for locked arbitrage after fees, or watch tonight's games and log every cross-venue lock that would have cleared fees, re-checked against the order book |
 | `trading/` | The trading program: paper trading by default, a hard 2% risk cap per trade, a kill switch and a tamper-evident audit log. See `trading/README.md`, and `trading/docs/STRATEGY_FILES.md` for the `.arblab.json` format |
-| Research pages | Markets vs stocks, options vs Kalshi, the machine strategy search, the strategy zoo and a daily forward test (details below) |
+| Research pages | The machine strategy search, the strategy zoo, the case studies and the forward test in full, reached from Results (details below) |
 
 ## Quick start
 
@@ -85,7 +87,7 @@ The trading program has its own offline suite (no keys, no orders): `cd trading 
 
 ## Repo layout
 
-- `app/` - the website. `arb.html` + `arb.js` + `arbengine.js` (arbitrage lab), `sports.html` + `lab.js` + `paths.js` (strategy builder), `index.html` (home), research pages, `nav.js` (the one navigation bar), `data/` (price data, loaded on demand)
+- `app/` - the website. `arb.html` + `arb.js` + `arbengine.js` (arbitrage lab), `sports.html` + `lab.js` + `paths.js` (strategy builder), `idea.js` (turns a plain-English idea into a builder rule), `strategies.html` (hedging), `results.html` (everything tested), `index.html` (home), research pages, `nav.js` (the one navigation bar), `data/` (price data, loaded on demand)
 - `arblab/` - the Python package: `rules.py` and `arb.py` (engines), `strategy.py` (the `.arblab.json` format), `live.py` and `arb_live.py` (live runners), `data.py`, `leagues.py`, `cli.py`, and `scan/` (live scanners: `scan.py`, `live.py`, `report.py`, `catalog.py`, `relations.py`, `fees.py`, `bankroll.py`)
 - `trading/` - the trading program (its own README and tests)
 - `scripts/` - data pulls: `pull_crossvenue.py` (Kalshi × Polymarket), `pull_sports.py`, `pull_stocks.py`, and others
@@ -199,7 +201,7 @@ Two searches hunted for betting strategies, and both judged every idea on games 
 
 ### Forward testing (`forward/`)
 
-Backtests can be fooled; a test on data that did not exist yet cannot. Every idea is a small file in `forward/hypotheses/`. A GitHub Action (`.github/workflows/forward.yml`) runs daily with no AI: it registers new files at the moment it first sees them (so nothing can be backdated, and an edited file is disqualified), pulls the Kalshi games and markets that settled since yesterday, bets each idea only on decisions made after it was registered, leak-checks every bet by scrambling the future, and writes [`forward/REPORT.md`](forward/REPORT.md). A "breakthrough" needs 100+ events, a profit and a false-discovery-corrected p-value across every idea ever registered. A weekly Claude session proposes up to 5 new ideas as a pull request. The live scoreboard is on the site's [Forward test page](https://adiamlani130.github.io/ArbLab/app/forward.html).
+Backtests can be fooled; a test on data that did not exist yet cannot. Every idea is a small file in `forward/hypotheses/`. A GitHub Action (`.github/workflows/forward.yml`) runs daily with no AI: it registers new files at the moment it first sees them (so nothing can be backdated, and an edited file is disqualified), pulls the Kalshi games and markets that settled since yesterday, bets each idea only on decisions made after it was registered, leak-checks every bet by scrambling the future, and writes [`forward/REPORT.md`](forward/REPORT.md). A "breakthrough" needs 100+ events, a profit and a false-discovery-corrected p-value across every idea ever registered. New ideas arrive as pull requests and must come from a known reason markets misprice, not from a pattern found by searching. The live scoreboard is on the site's [Results page](https://adiamlani130.github.io/ArbLab/app/results.html).
 
 ### What you can test
 

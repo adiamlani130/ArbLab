@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Strategies &amp; Hedging · ArbLab</title>
+<title>Hedging · ArbLab</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Test whether Kalshi prediction-market prices lead, lag or move with stocks: lead-lag, lag trades, hourly shocks, announcements and a pair scanner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,9 +10,9 @@
 
 <div class="wrap">
   <header class="top">
-    <span class="eyebrow">Kalshi probabilities · Yahoo Finance prices</span>
-    <h1>Strategies &amp; Hedging</h1>
-    <p class="lede">Six less obvious ways to use a prediction market: price it against the options market, trade the takeover spread against it, build baskets of second-order stocks, hedge a stock with a contract, trade the contract when the stock moves first, and bet the ladder before macro news.</p>
+    <span class="eyebrow">Kalshi contracts · stock prices for comparison</span>
+    <h1>Hedging</h1>
+    <p class="lede">Kalshi contracts on the economy (recession, the Fed, inflation) move with stocks. This page uses that link two ways: to <b>protect a stock you own</b>, and to <b>bet on Kalshi when it disagrees with the stock market</b>. Each tab starts with how it works in three steps.</p>
   </header>
 
   <div class="bench">
@@ -34,8 +34,10 @@
   </div>
 
   <footer>
+    <details class="more"><summary>Where the data comes from, and what's assumed</summary>
     <p><b>Where the data comes from.</b> Kalshi prices are from Kalshi's public API; stock, index, oil and crypto prices and the VIX, VXN and OVX volatility indexes are from Yahoo Finance. Bitcoin and ether use 30-day realized volatility because they have no free volatility index.</p>
     <p><b>What "options-implied" means here.</b> Real option chains could not be downloaded for this build, so the options market's view is rebuilt from its volatility index with a standard lognormal model and no skew. It prices far-away targets less reliably than a real call spread would. <code>scripts/options_binary.py</code> does the real call-spread calculation on live chains.</p>
+    </details>
     <p>Research, not investment advice. Most tests here rest on a handful of independent outcomes, so read the pattern, not the decimals. <span id="built"></span></p>
   </footer>
 </div>

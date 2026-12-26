@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <title>Strategy Zoo · ArbLab</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="SharkFin's trading strategies and prediction-market strategies tested on thousands of Kalshi markets, on stocks with Kalshi odds as the signal, and on in-game sports prices, each graded on a later period.">
+<meta name="description" content="SharkFin's trading strategies and prediction-market strategies tested on thousands of Kalshi markets, and on in-game sports prices, each graded on a later period.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -25,7 +25,7 @@
     <h1>Strategy zoo</h1>
     <p class="lede" id="lede"></p>
   </header>
-  <div class="tabs" role="tablist" style="border:0"><a class="cta-tab" href="#a">Kalshi as an asset</a><a class="cta-tab" href="#e">Where the odds are off</a><a class="cta-tab" href="#c">Dutch books</a><a class="cta-tab" href="#b">Odds → stocks</a><a class="cta-tab" href="#d">Sports indicators</a></div>
+  <div class="tabs" role="tablist" style="border:0"><a class="cta-tab" href="#a">Kalshi as an asset</a><a class="cta-tab" href="#e">Where the odds are off</a><a class="cta-tab" href="#c">Dutch books</a><a class="cta-tab" href="#d">Sports indicators</a></div>
   <main class="sheet" id="out"></main>
   <footer>
     <p><b>Method.</b> Each strategy family has a small grid of settings. The best setting is chosen on the earlier period only (by t-statistic, with a minimum number of trades) and then graded once on the later period. Kalshi trades buy at the ask and sell at the bid of the next day's closing quote, after Kalshi's fee; held trades settle at $1 or $0. Stocks trade at the next day's open. "Days left" always uses the market's scheduled end, never the time it actually closed, because many markets close early when the event happens. "Works" means the result was positive in the earlier period and survived a 10% false-discovery correction (t ≥ 2) in the later one.</p>
@@ -45,9 +45,10 @@
   const st = (s) => s && s.n ? `<td class="n ${cls(s.roi)}">${pct(s.roi)}</td><td class="n">${fmt(s.n)}</td>` : `<td class="n">—</td><td class="n">0</td>`;
   const verdict = (ok, mid) => ok ? `<span class="verdict ok">Works</span>` : mid ? `<span class="verdict mid">Lead only</span>` : `<span class="verdict no">Doesn't hold</span>`;
   const parts = [];
-  const A = Z.A, E = Z.E, C = Z.C, B = Z.B, D = Z.D;
+  const A = Z.A, E = Z.E, C = Z.C, D = Z.D;
+  const B = null;   // section B traded stocks (SPY, QQQ...) on Kalshi odds: off the page, which is about trading Kalshi and Polymarket
   const works = [...(A ? A.families.filter((f) => f.works) : []), ...(D ? D.families.filter((f) => f.works) : [])].length + (B ? B.rules.filter((r) => r.works).length : 0);
-  $("lede").innerHTML = `SharkFin's trading strategies (Dive Zone dips, momentum, trend, breakouts, Bollinger, MACD, the "new high after a fall" breakthrough, buying fear) plus strategies built for prediction markets, run on ${A ? `<b>${fmt(Z.universe.markets)}</b> settled Kalshi markets outside sports, ` : ""}on stocks with Kalshi odds as the signal, and on ${D ? `<b>${fmt(D.games)}</b> games' in-game prices` : "in-game prices"}. Settings were picked on an earlier period and graded once on a later one.`;
+  $("lede").innerHTML = `SharkFin's trading strategies (Dive Zone dips, momentum, trend, breakouts, Bollinger, MACD, the "new high after a fall" breakthrough, buying fear) plus strategies built for prediction markets, run on ${A ? `<b>${fmt(Z.universe.markets)}</b> settled Kalshi markets outside sports, ` : ""}and on ${D ? `<b>${fmt(D.games)}</b> games' in-game prices` : "in-game prices"}. Settings were picked on an earlier period and graded once on a later one.`;
 
   const summary = [];
   if (A) { const best = [...A.families].sort((a, b) => b.grade.t - a.grade.t)[0];
@@ -56,7 +57,7 @@
   if (C) summary.push(`Dutch books: <b>${fmt(C.opportunities)}</b> locked-in event-days out of ${fmt(C.event_days)} across ${C.events} exclusive events; the cheap YES baskets (${fmt(C.yes_days ?? 0)} days) all bet that some listed outcome happens.`);
   if (B) summary.push(`Odds as a stock signal: <b>${B.rules.filter((r) => r.works).length} of ${B.rules.length}</b> rules beat buy-and-hold on risk-adjusted return in both periods.`);
   if (D) summary.push(`Sports: <b>${D.families.filter((f) => f.works).length} of ${D.families.length}</b> SharkFin indicator families held up on the test games.`);
-  parts.push(`<div style="display:grid;gap:12px"><div class="tiles">${tile("Markets outside sports", fmt(Z.universe?.markets))}${tile("Strategy families", (A?.families.length || 0) + (D?.families.length || 0) + (B ? 1 : 0) + 1)}${tile("Held up", works, works ? "pos" : "")}${tile("Locked-in Dutch books", fmt(C?.opportunities))}${tile("Sports games", fmt(D?.games))}${tile("Stocks", "SPY · QQQ · IWM · TLT")}</div>
+  parts.push(`<div style="display:grid;gap:12px"><div class="tiles">${tile("Markets outside sports", fmt(Z.universe?.markets))}${tile("Strategy families", (A?.families.length || 0) + (D?.families.length || 0) + (B ? 1 : 0) + 1)}${tile("Held up", works, works ? "pos" : "")}${tile("Locked-in Dutch books", fmt(C?.opportunities))}${tile("Sports games", fmt(D?.games))}</div>
     <ul style="margin:0;padding-left:18px;display:grid;gap:6px">${summary.map((s) => `<li>${s}</li>`).join("")}</ul></div>`);
 
   if (A) parts.push(`<div id="a"><h2>A. SharkFin's strategies, trading Kalshi contracts</h2><p class="sub">Each contract's price is treated like a stock chart. Signals use day-end prices; trades buy at the next day's ask and sell at its bid (or hold to settlement), after Kalshi's fee. Earlier period: before ${esc(A.cut)}; later period: from ${esc(A.cut)}.</p>
