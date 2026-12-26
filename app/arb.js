@@ -184,12 +184,19 @@
       <div class="tile"><span>Total at ${o.contracts} / leg</span><b class="${sign(s.total)}">${money(s.total)}</b></div></div>`;
     const kinds = s.n ? `<div class="pills">${Object.entries(s.kinds).map(([k, n]) => `<span class="pill">${esc(KIND[k] || k)} <i>${n}</i></span>`).join("")}</div>` : "";
 
-    $("out").innerHTML = `${head}<div class="pills">${verdict}${halves}${triedPill}</div>${tiles}
+    // One plain verdict first. The fill delay is the honest test: an edge that only exists "instantly" isn't real.
+    const inst = (delays.find((x) => x.d === 0) || {}).s || {}, late = (delays.find((x) => x.d === 1) || {}).s || {};
+    const plain = !s.n ? ["warn", "No trades", "The rule never triggered. Try a lower minimum on the left."]
+      : s.lo > 0 && o.delay > 0 ? ["good", "Promising", `It made money even with a ${o.delay * minutes}-minute fill delay. Paper trade it before using real money.`]
+      : s.lo > 0 ? ["warn", "Only if you're instant", `It looks profitable only when filled at the very moment it's seen, which no real order manages.${late.n ? ` One step later it makes ${cents(late.mean, 2)} a contract.` : ""}`]
+      : s.hi < 0 ? ["bad", "Loses money", `After fees and a realistic delay this loses ${cents(-s.mean, 2).replace(/^[+−-]/, "")} a contract.${inst.n && inst.mean > 0 ? ` On paper, filled instantly, it would have made ${cents(inst.mean, 2)}: the gap closes before a real order arrives.` : ""}`]
+      : ["warn", "Can't tell", `Too close to zero to call with ${s.n} games.`];
+    $("out").innerHTML = `<div class="verdict ${plain[0]}"><b class="v">${plain[1]}</b><span>${plain[2]}</span></div>${head}<div class="pills">${verdict}${halves}${triedPill}</div>${tiles}
       ${s.n ? `<div class="grid2"><div><h3>Running profit, $ at ${o.contracts} contracts a leg</h3>${pnlChart(trades, o.contracts)}</div>
-        <div><h3>Does it survive reaction time?</h3>${delayTable(delays, o, minutes)}</div></div>` : delayTable(delays, o, minutes)}
+        <div><h3>What if your order takes a few minutes to fill?</h3><p class="hint" style="margin-bottom:6px">Real orders take time. Each row is the same rule filled later.</p>${delayTable(delays, o, minutes)}</div></div>` : delayTable(delays, o, minutes)}
       ${kinds}
       <div id="pick"></div>
-      ${s.n ? `<div><h3>Every trade</h3><p class="hint">Click a row to see both venues' prices for that game.</p><div class="tablewrap" id="table"></div></div>` : ""}
+      ${s.n ? `<details class="more"><summary>Every trade (${s.n})</summary><p class="hint" style="margin-bottom:8px">Click a row to see both sites' prices for that game above.</p><div class="tablewrap" id="table"></div></details>` : ""}
       ${honesty(o)}`;
     if (s.n) { drawTable(); if (S.pick == null) S.pick = bestExample(); drawPick(); }
   }

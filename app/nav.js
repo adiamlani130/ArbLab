@@ -1,21 +1,17 @@
 // One navigation bar for every page. To add or rename a page, change PAGES here.
 (function () {
+  // Five pages, in the order a newcomer needs them. Older pages (zoo, strategy search, forward test, case studies,
+  // vs stocks) still work at their old links and are reached from Results and Hedging.
   const PAGES = [
     { href: "index.html", label: "Home" },
-    { group: "Arbitrage" },
-    { href: "arb.html", label: "Arbitrage lab" },
-    { group: "Sports" },
+    { href: "arb.html", label: "Arbitrage" },
     { href: "sports.html", label: "Builder" },
-    { href: "research.html", label: "Case studies" },
-    { group: "Markets" },
-    { href: "stocks.html", label: "Vs stocks" },
     { href: "strategies.html", label: "Hedging" },
-    { group: "Results" },
-    { href: "findings.html", label: "Strategy search" },
-    { href: "zoo.html", label: "Zoo" },
-    { href: "forward.html", label: "Forward test" },
+    { href: "results.html", label: "Results" },
   ];
-  const here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const ALIAS = { "zoo.html": "results.html", "findings.html": "results.html", "forward.html": "results.html",
+                  "research.html": "results.html", "stocks.html": "strategies.html" };
+  const page = (location.pathname.split("/").pop() || "index.html").toLowerCase(), here = ALIAS[page] || page;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const links = PAGES.map((p) => p.group ? `<span class="navgroup">${esc(p.group)}</span>`
     : `<a href="${p.href}"${p.href === here ? ' aria-current="page"' : ""}>${esc(p.label)}</a>`).join("");

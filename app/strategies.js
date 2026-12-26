@@ -4,8 +4,41 @@
   const { D, S, N, esc, pct, pts, money, cls, mean, C, O, ret, dP, link, ranks, corr, sig, span, short, stats, lineChart, legend, tile, table, VIEWS } = L;
   Object.assign(S, { optU: "spx", optKind: "all", optGap: 10, optSel: "", mTk: "WBD", mOffer: 30, mBreak: 15, mGap: 5, mHedge: 100,
     bThr: 5, bK: 6, bHold: 3, bUni: "second", hWin: 60, rThr: 2, rHold: 3, rCost: 1, rScope: "one", nKind: "all" });
-  L.setTabs([["opt", "Options vs Kalshi"], ["merger", "Merger spread"], ["basket", "Second-order basket"], ["hedge", "Hedge a stock"], ["reverse", "Stock first, then Kalshi"], ["prenews", "Bets before the news"]], "opt");
-  S.after = () => { const p = document.getElementById("pairpanel"); if (p) p.hidden = S.tab === "opt" || S.tab === "prenews"; };
+  // Only tabs where the money goes into a Kalshi contract (or a contract protects a stock you already own). The
+  // stock-only trades (merger spread, second-order basket) are off the page; their code stays for the leak tests.
+  const TABS = [["hedge", "Hedge a stock"], ["opt", "Options vs Kalshi"], ["reverse", "Stock moves first"], ["prenews", "Before the news"], ["lead", "Who moves first"]];
+  const want = location.hash.slice(1);
+  L.setTabs(TABS, TABS.some(([id]) => id === want) ? want : "hedge");
+  // What each tab does, in three plain steps, shown above its numbers.
+  const INTRO = {
+    hedge: ["Hedge a stock with a Kalshi contract", "You own a stock. A Kalshi market tracks something that moves it, like a recession or a Fed cut.",
+      ["<b>You own a stock</b>Pick it under Stock or ETF on the left, say SPY.", "<b>Find a Kalshi market that moves with it</b>When recession odds jump, SPY tends to fall.",
+       "<b>Buy a little of the opposite side</b>On a bad day the stock falls but the contract rises, so you lose less."],
+      "The big number below says how much of the stock's daily ups and downs the contract would have cancelled. Higher is a better hedge. The table at the bottom ranks every Kalshi market for your stock."],
+    opt: ["Options vs Kalshi", "Kalshi sells \u201cS&P 500 above 7,000 on Dec 31?\u201d. The stock-options market prices the same question.",
+      ["<b>Read both prices</b>Kalshi's price, and the chance the options market implies.", "<b>Spot a big disagreement</b>Say Kalshi 25%, options 43%.",
+       "<b>Bet on Kalshi toward the options price</b>Hold to the end and see who was right."],
+      "Result: Kalshi was usually the better forecaster, so most gaps were the options model being wrong."],
+    reverse: ["The stock moves first, then the Kalshi contract", "Big stock moves sometimes show up in a related Kalshi market a day later.",
+      ["<b>A stock moves a lot in a day</b>Pick the size of move on the controls below.", "<b>Buy the Kalshi contract an hour after the close</b>In the direction it has followed the stock before.",
+       "<b>Sell a few days later</b>Fees and spread are included."],
+      "If the running profit line ends below zero, Kalshi was already caught up and there was nothing to trade."],
+    prenews: ["Bets the evening before an announcement", "Kalshi has markets on jobs, inflation and Fed numbers. This checks their prices the night before.",
+      ["<b>Take every market the evening before a release</b>", "<b>Group them by price</b>For example everything priced 75-90\u00a2.",
+       "<b>Compare price with how often it came true</b>If 80\u00a2 markets come true 90% of the time, they were cheap."],
+      "Read the \u201cGap\u201d column: positive means those markets came true more often than their price said."],
+    lead: ["Who moves first: Kalshi or the stock?", "A look, not a trade. When a Kalshi market jumps, does a related stock follow the next day, or the other way round?",
+      ["<b>Pick a Kalshi market and a stock</b>On the left.", "<b>Compare their daily moves</b>Same day, and up to 5 days apart.",
+       "<b>Tall bars mean a link</b>A bar on the right side would mean Kalshi moves first, a tradable lag."],
+      "Across 2,621 pairs they mostly move on the same day; neither reliably leads, so there is no lag to trade."],
+  };
+  S.after = () => {
+    const p = document.getElementById("pairpanel"); if (p) p.hidden = S.tab === "opt" || S.tab === "prenews";
+    const x = INTRO[S.tab], v = document.getElementById("view"); if (!x || !v) return;
+    v.insertAdjacentHTML("afterbegin", `<div class="intro" style="display:grid;gap:10px;margin-bottom:18px"><h2>${x[0]}</h2><p class="lede">${x[1]}</p>
+      <ol class="how">${x[2].map((t) => `<li>${t}</li>`).join("")}</ol><p class="hint" style="font-size:13px">${x[3]}</p></div>`);
+    try { history.replaceState(null, "", "#" + S.tab); } catch (e) {}
+  };
 
   const STAKE = 10, fee = (p, c) => Math.ceil(0.07 * c * p * (1 - p) * 100 - 1e-9) / 100;
   // $10 on a Kalshi contract bought at price p (0-1), settled or sold at q (0-1); fee on the way in, and on the way out if sold early
@@ -235,5 +268,6 @@
   window.STRAT_TEST = { model, basketTrades, hedgeRun, revTrades };   // used by tests/test_markets.py
   Object.assign(VIEWS, { opt: viewOpt, merger: viewMerger, basket: viewBasket, hedge: viewHedge, reverse: viewReverse, prenews: viewPrenews });
   document.addEventListener("click", (e) => { const t = e.target.closest("[data-hsel]"); if (!t) return; const si = +t.dataset.hsel; S.sig = si; S.theme = D.signals[si].theme; L.render(); window.scrollTo({ top: 0 }); });
-  if (new URLSearchParams(location.search).get("deal") !== "0") { const w = D.signals.findIndex((x) => x.id === "KXTAKEOVERACQWB-27JUN30-PSKY"); if (w >= 0 && D.px.WBD) { S.theme = "mergers"; S.sig = w; S.tk = "WBD"; } }
+  // Start on a pair a newcomer recognizes: recession odds against the S&P 500.
+  if (D.themes.recession && D.px.SPY) { const w = D.signals.findIndex((x) => x.theme === "recession"); if (w >= 0) { S.theme = "recession"; S.sig = w; S.tk = "SPY"; } }
 })();
