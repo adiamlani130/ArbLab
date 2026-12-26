@@ -54,16 +54,13 @@ class DescribeYourIdea(unittest.TestCase):
         self.assertEqual((r["rule"]["moment"], r["rule"]["side"], r["rule"]["leagues"]), ("pre", "dog", ["nhl"]))
         self.assertTrue(any("just before the start" in h for h in r["heard"]))
 
-    def test_two_bets_are_split_and_a_strike_becomes_the_closest_price_move(self):
+    def test_then_makes_one_two_buy_position_and_a_strike_becomes_the_closest_price_move(self):
         r = self.r[UFC]
         self.assertEqual((r["rule"]["moment"], r["rule"]["side"], r["rule"]["leagues"]), ("pre", "fav", ["ufc"]))
-        self.assertTrue(any("2 separate bets" in m for m in r["missed"]))
-        self.assertEqual(len(r["also"]), 1)
-        second = r["also"][0]
-        self.assertEqual(second["rule"]["leagues"], ["ufc"])                        # league carries over
-        self.assertEqual((second["rule"]["moment"], second["rule"]["side"]), ("crash", "trig"))   # buy the one that got hit
-        self.assertEqual(second["rule"]["params"], {"w": "either", "x": 5, "m": 2})
-        self.assertTrue(any("strike" in m for m in second["missed"]))
+        # second buy in the same fight: whoever's price drops first (the one who got hit), bought at that moment
+        self.assertEqual(r["rule"]["leg2"], {"moment": "crash", "side": "trig", "params": {"w": "either", "x": 5, "m": 2}})
+        self.assertTrue(any("one position" in h for h in r["heard"]))
+        self.assertTrue(any("strike" in m for m in r["missed"]))
 
 if __name__ == "__main__":
     unittest.main()

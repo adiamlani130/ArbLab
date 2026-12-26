@@ -4,11 +4,41 @@
   const { D, S, N, esc, pct, pts, money, cls, mean, C, O, ret, dP, link, ranks, corr, sig, span, short, stats, lineChart, legend, tile, table, VIEWS } = L;
   Object.assign(S, { optU: "spx", optKind: "all", optGap: 10, optSel: "", mTk: "WBD", mOffer: 30, mBreak: 15, mGap: 5, mHedge: 100,
     bThr: 5, bK: 6, bHold: 3, bUni: "second", hWin: 60, rThr: 2, rHold: 3, rCost: 1, rScope: "one", nKind: "all" });
-  // Only tabs where the money goes into a Kalshi contract (or a contract protects a stock you already own). The
-  // stock-only trades (merger spread, second-order basket) are off the page; their code stays for the leak tests.
-  const TABS = [["hedge", "Hedge a stock"], ["opt", "Options vs Kalshi"], ["reverse", "Stock moves first"], ["prenews", "Before the news"], ["lead", "Who moves first"]];
+  // Main tabs, plus "Other": short cards for the stock-side tests (merger spread, second-order basket, Kalshi odds as
+  // a stock signal, lag trade...). Each card opens the full test, which keeps a back button to "Other".
+  const TABS = [["hedge", "Hedge a stock"], ["opt", "Options vs Kalshi"], ["reverse", "Stock moves first"], ["prenews", "Before the news"], ["lead", "Who moves first"], ["other", "Other"]];
+  const HIDDEN = ["merger", "basket", "trade", "shock", "news", "scan", "paper"];
   const want = location.hash.slice(1);
-  L.setTabs(TABS, TABS.some(([id]) => id === want) ? want : "hedge");
+  L.setTabs(TABS, TABS.some(([id]) => id === want) || HIDDEN.includes(want) ? want : "hedge");
+  // Each "Other" card: [tab or link, title, what it does in one line, what happened]
+  const OTHER = [
+    ["merger", "Merger spread", "When a company is being bought, its stock trades below the offer. Compare that gap with Kalshi's odds the deal closes, buy the stock, and hedge with Kalshi \u201cNo\u201d.",
+     "Warner Bros takeover: +$1,449 on $10,000 over 4 trades, hedged. Only one deal, so it could be luck."],
+    ["basket", "Second-order basket", "When a Kalshi market jumps, buy the stocks outside the obvious list that have tracked it most closely.",
+     "Recession odds: +0.47% per basket over 10 baskets. Too few to prove anything."],
+    ["zoo.html#b", "Kalshi odds to trade stocks", "Hold SPY, QQQ, IWM or TLT only while Kalshi odds (recession, Fed cuts...) say so.",
+     "1 of 18 rules beat simply holding the stock in both test periods: holding SPY only while recession odds are at or below their 10-day average."],
+    ["trade", "Lag trade", "If Kalshi moves first, trade the stock at the next morning's open and hold a few days.",
+     "Recession odds and SPY: 9 trades, +0.77% each. Could easily be luck."],
+    ["shock", "Sudden one-hour jumps", "After a Kalshi market jumps 8+ points in an hour, is there still time to trade the stock?",
+     "Usually no: the stock had already moved by the first price you could get."],
+    ["news", "Announcement surprises", "The surprise is the real number minus what Kalshi priced the night before. Does the stock move with it?",
+     "Fed decisions vs SPY: a weak 0.18 link, not clearly different from none."],
+    ["scan", "Strongest pairs", "Every Kalshi market against every stock: does Kalshi today predict the stock tomorrow?",
+     "3,653 pairs tested. 211 passed, but luck alone would pass about 183. None survive."],
+    ["paper", "Paper-trade the lag rule", "Run the lag trade on live prices with a fake-money Alpaca account.", "A script, not a result."],
+  ];
+  function viewOther() {
+    return `<div style="display:grid;gap:14px"><div><h2>Other tests</h2><p class="lede">Ideas that trade stocks using Kalshi odds, in one line each. Open one to see it in full and change its settings.</p></div>
+      <div class="cards">${OTHER.map(([k, t, what, res]) => `<div class="card"><h3>${t}</h3><p>${what}</p><p class="hint"><b>Result:</b> ${res}</p>
+        ${k.includes(".html") ? `<a class="btn" href="${k}" style="text-align:center;text-decoration:none">Open</a>` : `<button class="btn" data-open="${k}">Open</button>`}</div>`).join("")}</div></div>`;
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-open]"); if (!t) return;
+    const k = t.dataset.open;
+    if (k === "merger") { const w = D.signals.findIndex((x) => x.id === "KXTAKEOVERACQWB-27JUN30-PSKY"); if (w >= 0 && D.px.WBD) { S.theme = "mergers"; S.sig = w; S.tk = "WBD"; } }
+    S.tab = k; L.render(); window.scrollTo({ top: 0 });
+  });
   // What each tab does, in three plain steps, shown above its numbers.
   const INTRO = {
     hedge: ["Hedge a stock with a Kalshi contract", "You own a stock. A Kalshi market tracks something that moves it, like a recession or a Fed cut.",
@@ -33,11 +63,17 @@
       "Across 2,621 pairs they mostly move on the same day; neither reliably leads, so there is no lag to trade."],
   };
   S.after = () => {
-    const p = document.getElementById("pairpanel"); if (p) p.hidden = S.tab === "opt" || S.tab === "prenews";
-    const x = INTRO[S.tab], v = document.getElementById("view"); if (!x || !v) return;
+    const p = document.getElementById("pairpanel"); if (p) p.hidden = ["opt", "prenews", "other"].includes(S.tab);
+    const v = document.getElementById("view");
+    if (v && HIDDEN.includes(S.tab)) {
+      const c = OTHER.find(([k]) => k === S.tab);
+      v.insertAdjacentHTML("afterbegin", `<div style="display:grid;gap:8px;margin-bottom:18px"><p><button class="btn" data-tab="other">\u2190 Back to Other</button></p>${c ? `<h2>${c[1]}</h2><p class="lede">${c[2]}</p>` : ""}</div>`);
+      document.querySelectorAll("#tabs [data-tab=other]").forEach((b) => b.setAttribute("aria-selected", "true"));
+    }
+    try { history.replaceState(null, "", "#" + S.tab); } catch (e) {}
+    const x = INTRO[S.tab]; if (!x || !v) return;
     v.insertAdjacentHTML("afterbegin", `<div class="intro" style="display:grid;gap:10px;margin-bottom:18px"><h2>${x[0]}</h2><p class="lede">${x[1]}</p>
       <ol class="how">${x[2].map((t) => `<li>${t}</li>`).join("")}</ol><p class="hint" style="font-size:13px">${x[3]}</p></div>`);
-    try { history.replaceState(null, "", "#" + S.tab); } catch (e) {}
   };
 
   const STAKE = 10, fee = (p, c) => Math.ceil(0.07 * c * p * (1 - p) * 100 - 1e-9) / 100;
@@ -266,7 +302,7 @@
   }
 
   window.STRAT_TEST = { model, basketTrades, hedgeRun, revTrades };   // used by tests/test_markets.py
-  Object.assign(VIEWS, { opt: viewOpt, merger: viewMerger, basket: viewBasket, hedge: viewHedge, reverse: viewReverse, prenews: viewPrenews });
+  Object.assign(VIEWS, { opt: viewOpt, merger: viewMerger, basket: viewBasket, hedge: viewHedge, reverse: viewReverse, prenews: viewPrenews, other: viewOther });
   document.addEventListener("click", (e) => { const t = e.target.closest("[data-hsel]"); if (!t) return; const si = +t.dataset.hsel; S.sig = si; S.theme = D.signals[si].theme; L.render(); window.scrollTo({ top: 0 }); });
   // Start on a pair a newcomer recognizes: recession odds against the S&P 500.
   if (D.themes.recession && D.px.SPY) { const w = D.signals.findIndex((x) => x.theme === "recession"); if (w >= 0) { S.theme = "recession"; S.sig = w; S.tk = "SPY"; } }

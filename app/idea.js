@@ -36,9 +36,18 @@
       else parts.push(piece);
     }
     const first = parseOne(parts[0] || "", null);
-    const rest = parts.slice(1).map((x) => Object.assign({ text: x }, parseOne(x, first.rule.leagues)));
-    if (rest.length) first.missed.unshift(`Your idea has ${rest.length + 1} separate bets. One test covers one bet, so this tests the first (“${parts[0]}”). Use the button${rest.length > 1 ? "s" : ""} below to test the other${rest.length > 1 ? "s" : ""}.`);
-    return Object.assign(first, { text: parts[0] || "", also: rest });
+    if (parts.length > 1) {
+      // "Buy X, then buy Y" is one position on one game: Y is a second buy later in the same game (a hedge, or a
+      // double-up when it lands on the same side), judged together with X.
+      const sec = parseOne(parts[1], first.rule.leagues), r2 = sec.rule;
+      if (!["pre", "h1", "h24"].includes(r2.moment)) {
+        first.rule.leg2 = { moment: r2.moment, side: r2.side, params: r2.params };
+        first.heard.push(`Two buys in the same game, judged together as one position: “${parts[0]}”, then “${parts[1]}”.`);
+        first.missed.push(...sec.missed);
+      } else first.missed.push(`The second buy (“${parts[1]}”) has to happen during the game, after the first one, like “then buy the other side if the favorite drops 10¢”. It was left out.`);
+      if (parts.length > 2) first.missed.push(`Only two buys per game are supported, so “${parts.slice(2).join("; ")}” was left out.`);
+    }
+    return Object.assign(first, { text: parts[0] || "" });
   }
 
   function parseOne(text, inherit) {

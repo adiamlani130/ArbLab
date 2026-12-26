@@ -29,9 +29,10 @@
       <button class="btn ex" data-example="Bet the underdog just before the game in the NFL, priced 20 to 35 cents">NFL underdogs before kickoff</button>
       <button class="btn ex" data-example="Fade any team that jumps 15 cents in 10 minutes">Fade a sudden jump</button>
       <button class="btn ex" data-example="In all sports, buy whoever is ahead once they reach 90 cents">Buy the leader at 90¢</button>
+      <button class="btn ex" data-example="In the NBA, buy the favorite before the game, then buy the other team if the favorite drops 15 cents in 10 minutes">Hedge: favorite, then the other side</button>
     </div>
     <div id="ideaout" hidden></div>
-    <p class="hint">Works with: when to bet (before the game, an hour before, N minutes in, when a price falls to or rises to a level, a sudden jump or drop), who to bet on, a price range or odds, leagues, and selling early. Two bets joined by “then” are tested one at a time. The data has prices, not scores or fight stats, so “if they score first” or “whoever lands the first strike” is tested as the closest price move, and the box says so.</p>
+    <p class="hint">Works with: when to bet (before the game, an hour before, N minutes in, when a price falls to or rises to a level, a sudden jump or drop), who to bet on, a price range or odds, leagues, and selling early. “Buy X, then buy Y” is tested as one position on each game (a hedge if Y is the other side). The data has prices, not scores or fight stats, so “if they score first” or “whoever lands the first strike” is tested as the closest price move, and the box says so.</p>
   </section>
 
   <div class="bench">
@@ -47,6 +48,16 @@
         </div>
         <p class="hint" id="oddsnote"></p>
         <p class="hint">A price is the chance the market gives a team: 30¢ means about 30%. A winning contract pays $1.</p>
+      </section>
+
+      <section class="panel" id="leg2panel">
+        <h3>Second buy in the same game <span class="hint">(optional, for hedges)</span></h3>
+        <label class="field"><span>Then, during the game</span><select id="leg2moment"></select></label>
+        <div id="leg2more" hidden style="display:grid;gap:12px">
+          <div class="row2" id="leg2params" hidden></div>
+          <label class="field"><span>Buy</span><select id="leg2side"></select></label>
+        </div>
+        <p class="hint">Example: buy the favorite before the start, then buy the other side if the favorite drops. Both buys in a game are judged together as one position.</p>
       </section>
 
       <section class="panel" id="leaguebox" hidden>
@@ -101,7 +112,7 @@
       <div class="tabs" role="tablist">
         <button role="tab" id="tab-bet" aria-selected="true">Result</button>
         <button role="tab" id="tab-link" aria-selected="false">Break it down</button>
-        <button role="tab" id="tab-scan" aria-selected="false" hidden>Strongest links</button>
+        <button role="tab" id="tab-scan" aria-selected="false">Strongest links</button>
         <button role="tab" id="tab-mine" aria-selected="false">Saved</button>
       </div>
       <div id="view-bet"></div>
