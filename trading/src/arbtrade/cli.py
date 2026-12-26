@@ -84,7 +84,7 @@ def _install_signals(engine) -> None:
             pass
 
 
-async def _run_engine(engine, *, dashboard: bool, minutes: float | None) -> None:
+async def _run_engine(engine, *, dashboard: bool, minutes: float | None, detail: bool = False) -> None:
     _install_signals(engine)
     duration = minutes * 60 if minutes else None
     if not dashboard:
@@ -92,7 +92,9 @@ async def _run_engine(engine, *, dashboard: bool, minutes: float | None) -> None
         return
     from rich.live import Live
 
-    from .ui.dashboard import render
+    from .ui.dashboard import render, render_detail
+    if detail:
+        render = render_detail
     task = asyncio.create_task(engine.run(duration_s=duration))
     with Live(render(engine.snapshot()), console=console, screen=True, refresh_per_second=4) as live:
         while not task.done():
@@ -342,7 +344,7 @@ def _run(args, *, observe: bool) -> int:
             from .marketdata.tape import TapeRecorder
             rec = TapeRecorder(Path(args.record))
             engine.md.subscribe(rec)
-        await _run_engine(engine, dashboard=not args.headless, minutes=args.minutes)
+        await _run_engine(engine, dashboard=not args.headless, minutes=args.minutes, detail=getattr(args, "detail", False))
         _summary(engine)
         return 0
 
@@ -559,6 +561,7 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("strategy", nargs="+", help="*.arblab.json strategy files")
         p.add_argument("--live", action="store_true", help="real orders (also needs mode = \"live\" in config)")
         p.add_argument("--headless", action="store_true", help="no dashboard; log to the journal only")
+        p.add_argument("--detail", action="store_true", help="the full trader's screen instead of the simple one")
         p.add_argument("--minutes", type=float, help="stop after this many minutes")
         p.add_argument("--record", help="also save every book update to this tape file")
         p.set_defaults(fn=fn)

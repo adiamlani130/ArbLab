@@ -74,7 +74,7 @@ arb pairs discover --league nba nhl                 # match today's games across
 arb pairs verify <pair id>                          # read both venues' rules, confirm at the keyboard
 
 arb scan strategies/cross-venue-taker.arblab.json   # watch live edges; sends nothing
-arb run  strategies/cross-venue-taker.arblab.json   # paper trade with the live dashboard
+arb run  strategies/cross-venue-taker.arblab.json   # paper trade with a simple live screen (--detail: the full one)
 ```
 
 Paper trading needs no keys: books come from public endpoints, fills are simulated against

@@ -100,9 +100,14 @@ stops before connecting.
 
 ## 6. Watching it
 
-The dashboard header shows mode, feed health (● green = fresh data), the kill switch and
-error count. Opportunities shows every set's cost and edge after fees, live. Accounts & risk
-shows cash, money at risk, the 2% cap and today's P&L against the loss limit.
+The default screen is short on purpose. The top line says practice or real money, whether each
+site's prices are live, and whether trading is allowed. Below it: the five best chances right
+now, each with a plain verdict ("worth it", "not worth it after fees", "waiting for prices"),
+your money on each site, and the last six things that happened.
+
+`arb run ... --detail` (or `arb scan ... --detail`) shows the full trader's screen instead:
+every set's cost and edge, working orders with latency, accounts and risk against the loss
+limit, and the full event log.
 
 Other terminals, while it runs:
 

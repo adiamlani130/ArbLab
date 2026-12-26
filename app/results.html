@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Results · ArbLab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Every Kalshi and Polymarket strategy ArbLab tested, in plain words: what is being tested live right now, and what held up after fees.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Kalshi · Polymarket · after fees</span>
+    <h1>Results</h1>
+    <p class="lede">Everything ArbLab has tested, on one page. <b>The short version: almost nothing makes money after fees.</b> The one pattern that shows up everywhere is that long shots are overpriced, so betting on them loses.</p>
+  </header>
+
+  <ol class="how" aria-label="How an idea is judged">
+    <li><b>Write the idea down</b>A plain rule, like "before the game, buy the favorite priced 70-90¢".</li>
+    <li><b>Test it on past prices</b>Real Kalshi prices, the price you'd really have paid, minus fees.</li>
+    <li><b>Test it again on new games</b>Only games that hadn't happened yet when the idea was written. This is the forward test below.</li>
+  </ol>
+
+  <section class="panel" style="gap:14px">
+    <div style="display:grid;gap:6px">
+      <h2>Being tested right now</h2>
+      <p class="lede">A robot on GitHub checks these every day against games and markets that settled after each idea was written down, so nobody can cheat by looking at the answer first.</p>
+    </div>
+    <div id="fwd"><div class="empty">Loading…</div></div>
+    <details class="more inpanel">
+      <summary>Why were there only 5 ideas?</summary>
+      <p class="lede">Only five ideas were written down when the forward test started on 26 November 2026, and none were added after. This update adds the ones marked <i>starts soon</i>: each comes from a known reason markets misprice (long shots are overpriced; people expect planned things to happen sooner than they do), not from a pattern found by searching. They start counting the day after they reach the main branch, because an idea only counts on games that hadn't happened when it was written. To add your own, write a short file in <code>forward/hypotheses/</code> (see <a href="https://github.com/adiamlani130/ArbLab/tree/main/forward">forward/README.md</a>).</p>
+    </details>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <h2>What we tested before, in one line each</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <footer>
+    <p><b>How to read a result.</b> A rule tested on past games can look great by luck, especially when hundreds of rules are tried. So every result here is checked on games it wasn't picked on. "Held up" means it still made money there.</p>
+    <p>Research, not betting advice. Prices from Kalshi's and Polymarket's public APIs. <span id="built"></span></p>
+  </footer>
+</div>
+
+<script src="nav.js"></script>
+<script src="data/findings.js"></script>
+<script src="data/evolved.js"></script>
+<script src="data/zoo.js"></script>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const n = (v) => Number(v || 0).toLocaleString();
+
+  // ------------------------------------------------------------ cards: one plain sentence per earlier study
+  const F = window.FINDINGS || {}, EV = window.EVOLVED || {}, Z = window.ZOO || {};
+  const fs = F.sports || {}, fn = EV.funnel || {};
+  const zooHeld = ((Z.A || {}).families || []).filter((f) => f.works).length;
+  const zooN = ((Z.A || {}).families || []).length;
+  const card = (k, big, text, href, link) => `<div class="card"><span class="eyebrow">${k}</span><div class="big">${big}</div><p>${text}</p><a class="go" href="${href}">${link} →</a></div>`;
+  $("cards").innerHTML = [
+    card("Arbitrage", "≈ 0", "Buying both teams on Kalshi and Polymarket for under $1 looked like +5¢ a trade on paper, but by the time a real order fills, the gap is gone: about −3.5¢ a trade.", "arb.html", "Try it in the Arbitrage page"),
+    card("Computer search", `0 of ${n(fn.evaluated)}`, `A computer tried ${n(fn.evaluated)} in-game betting rules. ${n(fn.train_good)} looked profitable on the games it searched, and none still worked on newer games.`, "findings.html", "See the full search"),
+    card("Simple sports rules", `${n((fs.candidates || []).filter((c) => c.ok).length)} of ${n(fs.tested)}`, `${n(fs.tested)} simple rules like "bet the team that falls to 30¢". ${n((fs.candidates || []).length)} looked profitable at first; ${(fs.candidates || []).some((c) => c.ok) ? "only a few" : "none"} held up on later games. Betting on whoever is behind lost money in both halves of the data.`, "findings.html#grid", "See every rule"),
+    card("Trading signals on Kalshi", `${zooHeld} of ${zooN}`, `Classic chart signals (momentum, dips, breakouts) used on ${n((Z.A || {}).markets)} Kalshi contracts outside sports. ${zooHeld ? "A few" : "None"} held up on later markets.`, "zoo.html", "See the signals"),
+    card("Case studies", "3", "Popular betting tips checked against real prices: does winning set 1 decide a tennis match, should you back a favorite losing at halftime, and do comebacks pay.", "research.html", "Read the case studies"),
+  ].join("");
+  $("built").textContent = `Search data built ${esc(F.built || "")}.`;
+
+  // ------------------------------------------------------------ the forward test
+  const out = $("fwd");
+  const WORDS = { BREAKTHROUGH: ["Works", "good"], promising: ["Looking good", "good"], "no edge yet": ["No edge yet", ""], "too early": ["Too early to tell", ""],
+                  failing: ["Losing money", "bad"], disqualified: ["Disqualified", "bad"], retired: ["Retired", ""], invalid: ["Broken", "bad"] };
+  // Ideas added in this update. Each one disappears from this list once the daily job has registered it.
+  const PENDING = [
+    { id: "pregame_favorite_90_97", title: "Before the start, buy the favorite priced 90-97¢", why: "Long shots are overpriced, so heavy favorites may be a little cheap." },
+    { id: "longshot_no_3_15", title: "Outside sports: buy NO when YES is 3-15¢ the day before", why: "The same long-shot bias, on non-sports markets." },
+    { id: "planning_fallacy_no", title: "\"Will it happen by [date]?\" markets: buy NO two weeks before the deadline", why: "People expect planned things to happen sooner than they do." },
+  ];
+  let R;
+  try { const r = await fetch("../forward/results.json", { cache: "no-store" }); if (!r.ok) throw new Error(r.status); R = await r.json(); }
+  catch (e) { out.innerHTML = `<p class="hint">Couldn't load the forward test (${esc(e.message)}). See <a href="https://github.com/adiamlani130/ArbLab/blob/main/forward/REPORT.md">REPORT.md</a>.</p>`; return; }
+  const curves = {};
+  await Promise.all(R.rows.map(async (row) => {
+    try {
+      const t = await (await fetch(`../forward/bets/${encodeURIComponent(row.id)}.jsonl`, { cache: "no-store" })).text();
+      let c = 0; curves[row.id] = t.split("\n").filter(Boolean).map((l) => JSON.parse(l)).sort((a, b) => a.t - b.t).map((b) => (c += b.pnl / 10));
+    } catch { curves[row.id] = []; }
+  }));
+  const spark = (ys) => {
+    if (ys.length < 2) return `<span class="hint">—</span>`;
+    const W = 120, H = 30, lo = Math.min(0, ...ys), hi = Math.max(0, ...ys), sc = (v) => H - 2 - (v - lo) / ((hi - lo) || 1) * (H - 4);
+    const end = ys[ys.length - 1];
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Running profit"><line x1="0" x2="${W}" y1="${sc(0)}" y2="${sc(0)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+      <polyline points="${ys.map((v, i) => `${(i / (ys.length - 1) * W).toFixed(1)},${sc(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${end >= 0 ? "var(--good)" : "var(--bad)"}" stroke-width="1.6"/></svg>`;
+  };
+  const per10 = (roi) => roi == null || isNaN(roi) ? "—" : `${roi >= 0 ? "+" : "−"}$${Math.abs(roi * 10).toFixed(2)}`;
+  const order = { BREAKTHROUGH: 0, promising: 1, "no edge yet": 2, "too early": 3, failing: 4 };
+  const rows = [...R.rows].sort((a, b) => (order[a.verdict] ?? 9) - (order[b.verdict] ?? 9) || b.t - a.t);
+  const have = new Set(rows.map((r) => r.id)), pend = PENDING.filter((p) => !have.has(p.id));
+  const badge = (w, c) => `<span class="pill ${c}"><i>${esc(w)}</i></span>`;
+  out.innerHTML = `<div class="tablewrap"><table><thead><tr><th>Status</th><th class="wrap">Idea</th><th class="n">Bets so far</th><th class="n">Per $10 bet</th><th>Running profit</th></tr></thead><tbody>
+    ${rows.map((r) => { const [w, c] = WORDS[r.verdict] || [r.verdict, ""]; return `<tr><td>${badge(w, c)}</td><td class="wrap"><b>${esc(r.title)}</b></td>
+      <td class="n">${n(r.n)}</td><td class="n ${r.roi > 0 ? "pos" : r.roi < 0 ? "neg" : ""}">${per10(r.roi)}</td><td>${spark(curves[r.id] || [])}</td></tr>`; }).join("")}
+    ${pend.map((p) => `<tr><td>${badge("Starts soon", "warn")}</td><td class="wrap"><b>${esc(p.title)}</b><div class="hint">${esc(p.why)}</div></td><td class="n">0</td><td class="n">—</td><td><span class="hint">—</span></td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="hint">"Looking good" needs a profit that's unlikely to be luck; "Works" needs 100+ separate events on top of that. Last checked ${esc(R.updated.slice(0, 10))}. <a href="forward.html">Full forward-test details</a>.</p>`;
+})();
+</script>

@@ -78,11 +78,11 @@ body.home .brandmark, .mark i { background: linear-gradient(135deg, var(--au-gre
 .rchart svg { width: 100%; height: auto; display: block } .rchart text { fill: var(--ink-3); font: 10px var(--mono) }
 .rfoot { font-size: 12.5px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 10px } .rfoot b { color: #fff }
 .pips { display: flex; gap: 5px } .pips i { width: 14px; height: 3px; background: var(--line) } .pips i.on { background: var(--au-teal); box-shadow: 0 0 8px var(--au-teal) }
-.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,.4) }
+.ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,.4) }
 @media (max-width: 1000px) { .ways { grid-template-columns: minmax(0, 1fr) } }
 .way { padding: 18px 16px 18px 0; display: grid; gap: 8px; align-content: start; text-decoration: none; color: #fff; border-bottom: 1px solid var(--line) }
-.way:not(:nth-child(3n+1)) { padding-left: 16px; border-left: 1px solid var(--line) }
-@media (max-width: 1000px) { .way:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0 } }
+.way:not(:nth-child(2n+1)) { padding-left: 16px; border-left: 1px solid var(--line) }
+@media (max-width: 1000px) { .way:not(:nth-child(2n+1)) { padding-left: 0; border-left: 0 } }
 .way .n { font: 500 12px var(--mono); color: var(--ink-3) } .way h3 { font-size: 18px; transition: color .15s } .way p { font-size: 13.5px; color: var(--ink-2) }
 .way .go { font: 600 13px var(--body); color: var(--au-green) } .way:hover h3 { color: var(--au-green) }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,.4) }
@@ -103,13 +103,13 @@ body.home footer { color: var(--ink-3) } body.home footer a { color: var(--au-te
   <div class="core">
     <span class="mark"><i aria-hidden="true"></i>ArbLab</span>
     <h1 class="big">Find the <span class="w" id="word">edge</span></h1>
-    <p class="intro">A lab for testing arbitrage and trading strategies across Kalshi and Polymarket on real prices, fees included, and for finding out which ones survive on data they've never seen.</p>
+    <p class="intro">Got a betting idea for Kalshi or Polymarket? Type it in and see how it would have done on thousands of real games, at the prices you'd really have paid, after fees.</p>
     <div class="market" id="market" aria-live="off">
       <span class="q" id="mq">&nbsp;</span>
       <div class="bar"><span class="yes" id="myes">YES</span><span class="no" id="mno">NO</span></div>
       <span class="meta"><span>Kalshi · last price</span><span id="masof"></span></span>
     </div>
-    <div class="ctas"><a class="cta primary" href="arb.html">Test an arbitrage →</a><a class="cta" href="sports.html">Strategy builder</a><a class="cta" href="findings.html">What survived</a></div>
+    <div class="ctas"><a class="cta primary" href="sports.html">Test an idea →</a><a class="cta" href="arb.html">Arbitrage</a><a class="cta" href="results.html">What works</a></div>
   </div>
   <span class="scroll">SCROLL</span>
 </section>
@@ -127,14 +127,12 @@ body.home footer { color: var(--ink-3) } body.home footer a { color: var(--au-te
     </div>
   </section>
 
-  <section class="sec"><span class="k">02 · Six ways in</span><h2>Pick a door</h2>
+  <section class="sec"><span class="k">02 · Four pages</span><h2>Pick a door</h2>
     <div class="ways">
-      <a class="way" href="arb.html"><span class="n">Arbitrage</span><h3>Arbitrage lab</h3><p>Kalshi and Polymarket on one clock. Lock both sides under $1, buy the cheaper venue, or follow the one that moved first, with both venues' fees and real fill delays.</p><span class="go">Open →</span></a>
-      <a class="way" href="sports.html"><span class="n">Sports</span><h3>Strategy builder</h3><p>Build a betting rule on 14 leagues: a price trigger, a team, conditions. Sweep it, save it, share it as a link.</p><span class="go">Open →</span></a>
-      <a class="way" href="research.html"><span class="n">Sports</span><h3>Case studies</h3><p>Tennis set 1, NBA halftime favorites and NBA comebacks, with real scores.</p><span class="go">Open →</span></a>
-      <a class="way" href="stocks.html"><span class="n">Markets</span><h3>Markets vs stocks</h3><p>336 Kalshi markets against 242 stocks: who moves first, shocks, announcements, earnings.</p><span class="go">Open →</span></a>
-      <a class="way" href="strategies.html"><span class="n">Markets</span><h3>Strategies &amp; hedging</h3><p>Kalshi against the options market, merger spreads, second-order baskets, hedges.</p><span class="go">Open →</span></a>
-      <a class="way" href="findings.html"><span class="n">Results</span><h3>Strategy search</h3><p>A genetic algorithm, NEAT and gradient boosting hunted for edges. Here's what was left.</p><span class="go">Open →</span></a>
+      <a class="way" href="sports.html"><span class="n">Start here</span><h3>Builder</h3><p>Describe a betting idea in plain words, like “buy the favorite when it falls to 30¢”, and see if it would have made money.</p><span class="go">Open →</span></a>
+      <a class="way" href="arb.html"><span class="n">Two sites</span><h3>Arbitrage</h3><p>When Kalshi and Polymarket price the same game differently, can you buy both sides for under $1 and lock in a profit?</p><span class="go">Open →</span></a>
+      <a class="way" href="strategies.html"><span class="n">Protection</span><h3>Hedging</h3><p>Use a Kalshi contract, like “recession this year?”, to soften the bad days of a stock you own.</p><span class="go">Open →</span></a>
+      <a class="way" href="results.html"><span class="n">Answers</span><h3>Results</h3><p>Every idea tested so far and whether it held up, including the ones being tested live on new games right now.</p><span class="go">Open →</span></a>
     </div>
   </section>
 
@@ -361,9 +359,9 @@ body.home footer { color: var(--ink-3) } body.home footer a { color: var(--au-te
   const F = H.findings || {}, st = H.stats;
   $("ngames").textContent = fmt(st.games);
   const facts = [];
-  if (F.funnel) facts.push([`0 of ${fmt(F.funnel.evaluated)}`, `rules found by a genetic algorithm held up on later games. ${fmt(F.funnel.train_good)} looked profitable where they were found.`]);
-  if (F.gbm) facts.push([F.gbm.market_test <= F.gbm.model_test ? "Market > model" : "Model > market", `A gradient-boosted model trained on ${fmt(st.points)} in-game moments forecast worse than Kalshi's own price.`]);
-  if (F.losers != null) facts.push([String(F.losers), "betting rules lost money in both periods tested. Nearly all back the team that's behind: long shots are overpriced in every sport."]);
+  if (F.funnel) facts.push([`0 of ${fmt(F.funnel.evaluated)}`, `betting rules a computer tried still worked on newer games. ${fmt(F.funnel.train_good)} looked good at first.`]);
+  if (F.gbm) facts.push([F.gbm.market_test <= F.gbm.model_test ? "Market > AI" : "AI > market", `A machine-learning model trained on ${fmt(st.points)} in-game moments predicted winners worse than Kalshi's own price did.`]);
+  if (F.losers != null) facts.push([String(F.losers), "betting rules lost money every time they were tested. Nearly all bet on the team that's behind: long shots cost more than they're worth."]);
   $("facts").innerHTML = facts.map(([b, p]) => `<div class="fact"><b data-v="${esc(b)}">${esc(b)}</b><p>${esc(p)}</p></div>`).join("");
   new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { e.target.querySelectorAll("b").forEach((b) => scramble(b, b.dataset.v, 900)); o.disconnect(); } }), { threshold: 0.3 }).observe($("facts"));
 

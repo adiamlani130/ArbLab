@@ -13,46 +13,29 @@
 <body data-mode="build">
 <div class="wrap">
   <header class="top">
-    <span class="eyebrow">14 leagues · 16,834 games · Kalshi prices every 1–2 minutes</span>
+    <span class="eyebrow">14 leagues · 16,834 real games · Kalshi prices every 1–2 minutes</span>
     <h1>Strategy builder</h1>
-    <p class="lede">Build a betting rule and test it on real Kalshi prices: when to bet (before the start, a set minute, or a price trigger like “the favorite falls to 30¢”), who to back, which leagues and what conditions. Every bet is $10 at the real ask, filled 1–2 minutes after the rule is seen, after Kalshi's fee. Every strategy is a link you can share or save.</p>
-    <div class="seg" id="dataset" role="group" aria-label="Dataset"></div>
+    <p class="lede">Type a betting idea in plain words, and see how it would have done on real Kalshi games: at the price you'd really have paid, after Kalshi's fee, $10 a bet.</p>
+    <div class="seg" id="dataset" role="group" aria-label="Dataset" hidden></div>
     <p class="hint" id="dsnote" hidden></p>
   </header>
 
+  <section class="idea" aria-label="Describe your idea">
+    <label for="idea"><h2>Describe your idea</h2></label>
+    <textarea id="idea" placeholder="For example: in the NBA, buy the favorite when it falls to 30 cents"></textarea>
+    <div class="row"><button class="btn primary" id="ideago">Test it</button>
+      <span class="hint">Try one:</span>
+      <button class="btn ex" data-example="In the NBA, buy the favorite when it falls to 30 cents">Favorite falls to 30¢</button>
+      <button class="btn ex" data-example="Bet the underdog just before the game in the NFL, priced 20 to 35 cents">NFL underdogs before kickoff</button>
+      <button class="btn ex" data-example="Fade any team that jumps 15 cents in 10 minutes">Fade a sudden jump</button>
+      <button class="btn ex" data-example="In all sports, buy whoever is ahead once they reach 90 cents">Buy the leader at 90¢</button>
+    </div>
+    <div id="ideaout" hidden></div>
+    <p class="hint">Works with: when to bet (before the game, an hour before, N minutes in, when a price falls to or rises to a level, a sudden jump or drop), who to bet on, a price range or odds, leagues, and selling early. The data has prices, not scores, so “if they score first” can't be tested; a price move is the closest thing.</p>
+  </section>
+
   <div class="bench">
     <aside class="rail">
-      <section class="panel">
-        <h3>Strategy</h3>
-        <p class="hint">Build any strategy with the boxes below: pick when you bet, who you bet on, a price range, and as many conditions as you like. Or load one from the original research and tweak it.</p>
-        <select id="preset" aria-label="Load a strategy from the original research"><option value="">Load a strategy from the research…</option></select>
-        <div class="row2"><button class="btn" id="scratch">Start from scratch</button><button class="btn" id="copylink">Copy link to this strategy</button></div>
-        <button class="btn primary" id="export" title="Download this strategy as a file the trading program can paper trade on live Kalshi prices">Export for live paper trading</button>
-        <p class="hint" id="exportnote">Saves a <code>.arblab.json</code> file with the rule and its backtest. The trading program in <a href="https://github.com/adiamlani130/ArbLab/tree/main/trading"><code>trading/</code></a> runs it on live Kalshi prices in paper mode and compares the results with this backtest.</p>
-      </section>
-
-      <section class="panel" id="leaguebox" hidden>
-        <h3>Leagues</h3>
-        <div class="chips" id="leagues"></div>
-        <button class="btn" id="allleagues">All / just one</button>
-        <p class="hint">Each league's prices load the first time you switch it on.</p>
-      </section>
-
-      <section class="panel">
-        <h3>Sample</h3>
-        <div class="row2">
-          <label class="field"><span>From</span><input type="date" id="from"></label>
-          <label class="field"><span>To</span><input type="date" id="to"></label>
-        </div>
-        <div class="row2">
-          <label class="field"><span>Use</span>
-            <select id="take"><option value="all">Everything</option><option value="recent">Most recent</option><option value="random">Random</option></select></label>
-          <label class="field"><span id="nlabel">How many</span><input type="number" id="n" min="10" step="50" value="1000"></label>
-        </div>
-        <button class="btn" id="reshuffle" hidden>Draw a new random sample</button>
-        <p class="hint" id="samplenote"></p>
-      </section>
-
       <section class="panel">
         <h3>Your bet</h3>
         <label class="field"><span>When you bet</span><select id="moment"></select></label>
@@ -63,35 +46,67 @@
           <label class="field"><span>Price at most (¢)</span><input type="number" id="pmax" min="1" max="99" value="99"></label>
         </div>
         <p class="hint" id="oddsnote"></p>
+        <p class="hint">A price is the chance the market gives a team: 30¢ means about 30%. A winning contract pays $1.</p>
       </section>
 
-      <section class="panel" id="exitpanel" hidden>
-        <h3>Getting out early (optional)</h3>
-        <div class="row3">
-          <label class="field"><span>Sell at +¢</span><input type="number" id="exit-tp" min="0" max="98" placeholder="—"></label>
-          <label class="field"><span>Stop at −¢</span><input type="number" id="exit-sl" min="0" max="98" placeholder="—"></label>
-          <label class="field"><span>After min</span><input type="number" id="exit-tm" min="0" max="400" placeholder="—"></label>
-        </div>
-        <p class="hint">Leave blank to hold every bet to the final result. Selling early pays Kalshi's fee a second time and sells at the bid.</p>
+      <section class="panel" id="leaguebox" hidden>
+        <h3>Leagues</h3>
+        <div class="chips" id="leagues"></div>
+        <button class="btn" id="allleagues">All / just one</button>
       </section>
+
+      <details class="more">
+        <summary>More options: dates, selling early, extra conditions</summary>
+        <section class="panel" style="border:0;padding:0">
+          <h3>Which games</h3>
+          <div class="row2">
+            <label class="field"><span>From</span><input type="date" id="from"></label>
+            <label class="field"><span>To</span><input type="date" id="to"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>Use</span>
+              <select id="take"><option value="all">Everything</option><option value="recent">Most recent</option><option value="random">Random</option></select></label>
+            <label class="field"><span id="nlabel">How many</span><input type="number" id="n" min="10" step="50" value="1000"></label>
+          </div>
+          <button class="btn" id="reshuffle" hidden>Draw a new random sample</button>
+          <p class="hint" id="samplenote"></p>
+        </section>
+        <section class="panel" id="exitpanel" hidden style="border:0;padding:0;margin-top:14px">
+          <h3>Getting out early</h3>
+          <div class="row3">
+            <label class="field"><span>Sell at +¢</span><input type="number" id="exit-tp" min="0" max="98" placeholder="—"></label>
+            <label class="field"><span>Stop at −¢</span><input type="number" id="exit-sl" min="0" max="98" placeholder="—"></label>
+            <label class="field"><span>After min</span><input type="number" id="exit-tm" min="0" max="400" placeholder="—"></label>
+          </div>
+          <p class="hint">Leave blank to hold to the final result. Selling early pays the fee again.</p>
+        </section>
+        <section class="panel" style="border:0;padding:0;margin-top:14px">
+          <h3>Only when…</h3>
+          <div class="filters" id="filters"></div>
+          <button class="btn" id="addfilter">Add a condition</button>
+          <p class="hint">Only things you'd know at the moment you bet.</p>
+        </section>
+      </details>
 
       <section class="panel">
-        <h3>Only when…</h3>
-        <div class="filters" id="filters"></div>
-        <button class="btn" id="addfilter">Add a condition</button>
-        <p class="hint">Conditions only use what you'd know at the moment you bet. To look at things that happen later, like how long set 2 lasted, use <b>Find a link</b>.</p>
+        <h3>Save or use it</h3>
+        <select id="preset" aria-label="Load an example strategy"><option value="">Load an example…</option></select>
+        <div class="row2"><button class="btn" id="scratch">Start over</button><button class="btn" id="copylink">Copy link to this strategy</button></div>
+        <button class="btn primary" id="export" title="Download this strategy as a file the trading program can paper trade on live Kalshi prices">Export for live paper trading</button>
+        <p class="hint" id="exportnote">Downloads a <code>.arblab.json</code> file. The trading program in <a href="https://github.com/adiamlani130/ArbLab/tree/main/trading"><code>trading/</code></a> runs it on live Kalshi prices without real money.</p>
       </section>
     </aside>
 
     <main class="sheet">
       <div class="tabs" role="tablist">
-        <button role="tab" id="tab-bet" aria-selected="true">Test a bet</button>
-        <button role="tab" id="tab-link" aria-selected="false">Find a link</button>
-        <button role="tab" id="tab-scan" aria-selected="false">Strongest links</button>
-        <button role="tab" id="tab-mine" aria-selected="false">My strategies</button>
+        <button role="tab" id="tab-bet" aria-selected="true">Result</button>
+        <button role="tab" id="tab-link" aria-selected="false">Break it down</button>
+        <button role="tab" id="tab-scan" aria-selected="false" hidden>Strongest links</button>
+        <button role="tab" id="tab-mine" aria-selected="false">Saved</button>
       </div>
       <div id="view-bet"></div>
       <div id="view-link" hidden>
+        <p class="hint" style="margin-bottom:10px">Splits your bets into groups (for example by the favorite's price) to see where the money was made or lost.</p>
         <div class="row2" style="max-width:640px">
           <label class="field"><span>Compare by</span><select id="xcol"></select></label>
           <label class="field"><span>Groups</span><select id="bins"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select></label>
@@ -104,9 +119,11 @@
   </div>
 
   <footer>
+    <details class="more"><summary>Where the data comes from and how bets are priced</summary>
     <p><b>Where the data comes from.</b> Kalshi's public API: for each game, the bid and ask before the start (a day out, an hour out and just before) and every 1–2 minutes during it, for 14 leagues since August 2025. Start times come from Kalshi's schedule. Tennis matches and UFC fights rarely start on time, so their start is detected from the first burst of price moves, using only prices up to that minute.</p>
     <p><b>How bets are priced.</b> $10 per bet at the real ask, filled at the first live quote 1–2 minutes after the rule is seen (never at an empty order book), minus Kalshi's taker fee (7% × contracts × price × (1 − price), rounded up to the cent). Selling early sells at the bid and pays the fee again.</p>
     <p>Prices only, no scores: a team's price falling is the market's read of the score. Research, not betting advice. Small samples can look profitable by luck; use the sensitivity check and the halves before trusting anything.</p>
+    </details>
     <p id="built"></p>
   </footer>
 </div>
@@ -114,4 +131,5 @@
 <script src="nav.js"></script>
 <script src="data/sports_index.js"></script>
 <script src="paths.js"></script>
+<script src="idea.js"></script>
 <script src="lab.js"></script>
