@@ -91,15 +91,6 @@
       rule.moment = "rise"; watch = subj(m[1]) || "dog"; rule.params = { w: watch, x: clamp(+m[2], 1, 99) }; trig = true;
     } else if ((m = t.match(/\b(\d{1,3}) ?(?:min|minutes?) (?:in|into)\b/))) {
       rule.moment = "t"; rule.params = { t: clamp(+m[1], 2, 400) };
-    } else if (/\bhalf ?time\b|\bat the half\b/.test(t)) {
-      rule.moment = "t"; rule.params = { t: Math.round(DUR[L0] * 0.5) };
-      heard.push(`“Halftime” is read as minute ${rule.params.t} of a typical ${LABEL[L0]} game (the data has a clock, not a scoreboard).`);
-    } else if (/\b(4th|fourth|final|last) (quarter|period|minutes?)\b|\blate in (the|a) (game|match)\b|\bthird period\b|\b9th inning\b/.test(t)) {
-      rule.moment = "t"; rule.params = { t: Math.round(DUR[L0] * 0.75) };
-      heard.push(`“Late in the game” is read as minute ${rule.params.t} of a typical ${LABEL[L0]} game.`);
-    } else if (/\b(1st|first) (quarter|period|half|inning)\b|\bearly in (the|a) (game|match)\b/.test(t)) {
-      rule.moment = "t"; rule.params = { t: Math.round(DUR[L0] * 0.15) };
-      heard.push(`“Early in the game” is read as minute ${rule.params.t} of a typical ${LABEL[L0]} game.`);
     } else if (m0) {
       // Closest price version of "when X happens": the first sudden drop in either side's price. The side that drops is
       // the one the event went against, so "whoever does NOT land / score" is that side, and "whoever lands" the other.
@@ -113,9 +104,27 @@
       rule._event = true;
       const whoTxt = who === "either" ? "either side" : WHO_LABEL[who];
       missed.push(`“${m0[1]}”: the builder's data has prices, not ${fight ? "fight stats" : "scores or stats"}${fight ? ", and public fight stats only count strikes per round, not which one came first" : ""}. So this tests the closest price version: the first time ${whoTxt}'s price ${neg ? "drops" : "jumps"} ${rule.params.x}¢ within ${rule.params.m} minutes (the market reacting to something going ${neg ? "against" : "for"} them), then buying ${who === "either" ? "that side" : "them"}.`);
+    } else if (/\bhalf ?time\b|\bat the half\b/.test(t)) {
+      rule.moment = "t"; rule.params = { t: Math.round(DUR[L0] * 0.5) };
+      heard.push(`“Halftime” is read as minute ${rule.params.t} of a typical ${LABEL[L0]} game (the data has a clock, not a scoreboard).`);
+    } else if (/\b(4th|fourth|final|last) (quarter|period|minutes?)\b|\blate in\b|\blate (in )?(the )?games?\b|\bthird period\b|\b9th inning\b/.test(t)) {
+      rule.moment = "t"; rule.params = { t: Math.round(DUR[L0] * 0.75) };
+      heard.push(`“Late in the game” is read as minute ${rule.params.t} of a typical ${LABEL[L0]} game.`);
+    } else if (/\b(1st|first) (quarter|period|half|inning)\b|\bearly in (the|a) (game|match)\b/.test(t)) {
+      rule.moment = "t"; rule.params = { t: Math.round(DUR[L0] * 0.15) };
+      heard.push(`“Early in the game” is read as minute ${rule.params.t} of a typical ${LABEL[L0]} game.`);
     } else if (/\b(an?|one|1) ?hours? before\b/.test(t)) rule.moment = "h1";
     else if (/\b(a day|24 ?hours?|the (day|night) before)\b/.test(t)) rule.moment = "h24";
     else rule.moment = "pre";
+
+    // "...in the first quarter" / "...late in the game" next to an event: only count triggers in that part of the game
+    if (trig && rule.moment !== "t") {
+      const D = DUR[L0];
+      if (/\b(1st|first) (quarter|period|inning|set|round)\b|\bearly in (the|a) (game|match)\b/.test(t)) { rule.filters.push({ key: "elapsed", min: "", max: Math.round(D * 0.25) }); heard.push(`Only the first ${Math.round(D * 0.25)} minutes of a typical ${LABEL[L0]} game count.`); }
+      else if (/\b(1st|first) half\b/.test(t)) { rule.filters.push({ key: "elapsed", min: "", max: Math.round(D * 0.5) }); heard.push(`Only the first ${Math.round(D * 0.5)} minutes of a typical ${LABEL[L0]} game count.`); }
+      else if (/\b(2nd|second) half\b/.test(t)) { rule.filters.push({ key: "elapsed", min: Math.round(D * 0.5), max: "" }); heard.push(`Only after minute ${Math.round(D * 0.5)} of a typical ${LABEL[L0]} game.`); }
+      else if (/\b(4th|fourth|final|last) (quarter|period|minutes?)\b|\blate in\b|\bthird period\b|\b9th inning\b/.test(t)) { rule.filters.push({ key: "elapsed", min: Math.round(D * 0.7), max: "" }); heard.push(`Only after minute ${Math.round(D * 0.7)} of a typical ${LABEL[L0]} game.`); }
+    }
 
     // ---- who you bet on
     const verb = t.match(/\b(?:buy|back|bet(?: on)?|take|grab|go with|pick|ride|hammer)\s+(?:the\s+|a\s+|on\s+)?([\w' ]{0,30})/);

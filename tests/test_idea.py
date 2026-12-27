@@ -25,13 +25,14 @@ CASES = {
     "soccer favorites before kickoff":
         dict(moment="pre", side="fav", leagues=["epl", "ucl", "laliga", "mls"]),
 }
+NBA = "buy NBA favorites and then take underdogs if they score first point of match at those odds or if they go up 5 in first quarter"
 UFC = "in UFC, buy the favorite, and then buy whoever does not land the first significant strike"
 MOMENTS = {"pre", "h1", "h24", "t", "below", "above", "drop", "rise", "crash", "spike"}
 
 class DescribeYourIdea(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        sentences = list(CASES) + ["buy NBA favorites and take the underdog if they score first", "hockey underdogs", UFC]
+        sentences = list(CASES) + ["buy NBA favorites and take the underdog if they score first", "hockey underdogs", UFC, NBA]
         try: out = subprocess.run(["node", os.path.join(HERE, "idea_harness.js"), json.dumps(sentences)], capture_output=True, text=True, timeout=60)
         except FileNotFoundError: raise unittest.SkipTest("node is not installed")
         if out.returncode: raise AssertionError(out.stderr[-600:])
@@ -61,6 +62,12 @@ class DescribeYourIdea(unittest.TestCase):
         self.assertEqual(r["rule"]["leg2"], {"moment": "crash", "side": "trig", "params": {"w": "either", "x": 5, "m": 2}})
         self.assertTrue(any("one position" in h for h in r["heard"]))
         self.assertTrue(any("strike" in m for m in r["missed"]))
+
+    def test_score_event_beats_the_clock_words(self):
+        # "score first ... in the first quarter" is an event (a price jump), not a fixed minute
+        r = self.r[NBA]["rule"]
+        self.assertEqual((r["moment"], r["side"]), ("pre", "fav"))
+        self.assertEqual(r["leg2"], {"moment": "spike", "side": "trig", "params": {"w": "dog", "x": 8, "m": 5}})
 
 if __name__ == "__main__":
     unittest.main()

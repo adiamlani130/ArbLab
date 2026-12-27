@@ -32,7 +32,13 @@
       <button class="btn ex" data-example="In the NBA, buy the favorite before the game, then buy the other team if the favorite drops 15 cents in 10 minutes">Hedge: favorite, then the other side</button>
     </div>
     <div id="ideaout" hidden></div>
-    <p class="hint">Works with: when to bet (before the game, an hour before, N minutes in, when a price falls to or rises to a level, a sudden jump or drop), who to bet on, a price range or odds, leagues, and selling early. “Buy X, then buy Y” is tested as one position on each game (a hedge if Y is the other side). The data has prices, not scores or fight stats, so “if they score first” or “whoever lands the first strike” is tested as the closest price move, and the box says so.</p>
+    <div class="reader" id="reader">
+      <p class="hint" id="readerline"></p>
+      <div id="keybox" hidden>
+        <p class="hint">Claude can read any idea, the way you'd say it, and turn it into the test. Paste an Anthropic API key (get one at <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>, and give it a small spend limit). Each idea costs about 2 to 5 cents. The key stays in this browser and is sent only to Anthropic. Only your sentence is sent, never your results.</p>
+        <div class="row"><input type="password" id="keyin" placeholder="sk-ant-..." autocomplete="off" spellcheck="false"><button class="btn primary" id="keysave">Save key</button><button class="btn" id="keycancel">Cancel</button></div>
+      </div>
+    </div>
   </section>
 
   <div class="bench">
@@ -143,4 +149,5 @@
 <script src="data/sports_index.js"></script>
 <script src="paths.js"></script>
 <script src="idea.js"></script>
+<script src="ask.js"></script>
 <script src="lab.js"></script>
