@@ -175,6 +175,9 @@ footer details.more { background: transparent }
 .idea .ex { font-size: 13px; border-radius: 999px }
 .idea ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px }
 .idea .miss { color: var(--warn) }
+.idea .reader input { flex: 1; min-width: 200px; font: 14px var(--mono); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--bg); color: var(--ink) }
+.idea .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer }
+.idea .thinking { color: var(--ink-2); font-size: 14px }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px }
 .card { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 8px; align-content: start }
 .card .big { font: 600 30px/1.1 var(--mono) }

@@ -505,17 +505,42 @@
   window.ARBLAB_APPLY = applyRule;
   const ideaBox = $("idea");
   if (ideaBox && window.ARBLAB_IDEA) {
-    const run = () => {
+    const ASK = window.ARBLAB_ASK, list = (xs, cls = "") => xs.length ? `<ul${cls ? ` class="${cls}"` : ""}>${xs.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : "";
+    const where = () => { const lgs = ds().leagues.filter((l) => ds().on[l]).map((l) => ds().meta[l].label); return lgs.length === ds().leagues.length ? "Every league." : lgs.join(", ") + "."; };
+    const show = (html) => { $("ideaout").innerHTML = html + `<p class="hint">Not what you meant? Say it another way, or change the boxes below; the result updates as you go.</p>`; $("ideaout").hidden = false;
+      document.querySelector(".sheet").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    // The built-in reader: no key needed, but it only knows set phrases.
+    const builtIn = (txt, why) => { const out = window.ARBLAB_IDEA.parse(txt), said = applyRule(out.rule);
+      show(`${why ? `<p class="miss">${esc(why)}</p>` : ""}<p><b>Testing:</b> ${esc(said)} <span class="hint">${esc(where())}</span></p>${list(out.heard)}${list(out.missed, "miss")}`); };
+    let busy = false;
+    const run = async () => {
       const txt = ideaBox.value.trim(); if (!txt) { ideaBox.focus(); return; }
-      const out = window.ARBLAB_IDEA.parse(txt), said = applyRule(out.rule);
-      const lgs = ds().leagues.filter((l) => ds().on[l]).map((l) => ds().meta[l].label);
-      $("ideaout").innerHTML = `<p><b>Testing:</b> ${esc(said)} <span class="hint">${esc(lgs.length === ds().leagues.length ? "Every league." : lgs.join(", ") + ".")}</span></p>
-        ${out.heard.length ? `<ul>${out.heard.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
-        ${out.missed.length ? `<ul class="miss">${out.missed.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
-        <p class="hint">Not what you meant? Change the boxes below; the result updates as you go.</p>`;
-      $("ideaout").hidden = false;
-      document.querySelector(".sheet").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (!(ASK && ASK.hasKey())) return builtIn(txt);
+      if (busy) return; busy = true; $("ideago").disabled = true;
+      $("ideaout").innerHTML = `<p class="thinking">Claude is reading your idea…</p>`; $("ideaout").hidden = false;
+      try {
+        const r = await ASK.read(txt, ds()); applyRule(r.rule);
+        show(`${r.testable ? "" : `<p class="miss"><b>This builder can't really test that.</b> ${esc(r.instead || "")} Below is the closest thing it can test.</p>`}
+          <p><b>Testing:</b> ${esc(r.summary)} <span class="hint">${esc(where())}</span></p>
+          ${r.swaps.length ? `<p class="hint" style="margin:0">Swapped in, because the data is prices only:</p>${list(r.swaps)}` : ""}
+          ${r.missed.length ? `<p class="hint" style="margin:0">Left out:</p>${list(r.missed, "miss")}` : ""}`);
+      } catch (e) { builtIn(txt, `Claude couldn't read it (${e.message}), so the built-in reader tried instead.`); }
+      finally { busy = false; $("ideago").disabled = false; }
     };
+    const readerLine = () => { if (!$("readerline")) return;
+      $("readerline").innerHTML = ASK && ASK.hasKey()
+        ? `Ideas are read by Claude with your API key. <button class="linkbtn" id="keyoff">Stop using it</button>`
+        : `The built-in reader only knows set phrases. <button class="linkbtn" id="keyon">Let Claude read any idea</button> (needs your own API key, a few cents an idea).`; };
+    document.addEventListener("click", (e) => {
+      const id = e.target.id;
+      if (id === "keyon") { $("keybox").hidden = false; $("keyin").focus(); }
+      else if (id === "keycancel") { $("keybox").hidden = true; $("keyin").value = ""; }
+      else if (id === "keysave") { const v = $("keyin").value.trim(); if (!/^sk-ant-/.test(v)) { $("keyin").focus(); $("keyin").setCustomValidity("An Anthropic key starts with sk-ant-"); $("keyin").reportValidity(); return; }
+        ASK.setKey(v); $("keyin").value = ""; $("keybox").hidden = true; readerLine(); }
+      else if (id === "keyoff") { ASK.clearKey(); readerLine(); }
+    });
+    if ($("keyin")) $("keyin").addEventListener("input", () => $("keyin").setCustomValidity(""));
+    readerLine();
     $("ideago").addEventListener("click", run);
     ideaBox.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); run(); } });
     document.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => { ideaBox.value = b.dataset.example; run(); }));
