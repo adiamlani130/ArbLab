@@ -8,7 +8,7 @@ lined up with Kalshi's minute bid and ask. Every idea holds both teams or sells 
 
 **Nothing works if you trade even one minute late.** 36 variants, every one that waits a minute loses in October to
 December 2026, which is the market as it is now. The ones that win only win if you trade at the same instant as the
-signal, and the Dec 26 live recording says those chances last well under a second.
+signal, and the Dec 26 live recording says those chances last 0.07 seconds in the median case.
 
 ## First: the Polymarket US clock is one minute off
 
@@ -67,9 +67,20 @@ That is adverse selection, and it costs more than the free maker fee saves.
 
 ## What is left
 
-Only speed. The "follow Kalshi" trades at the same instant made +2c to +6c now, on about 1-3 trades a day across all
-leagues. Whether a stale Polymarket US price lasts long enough to buy (a second or two), and at what size, is a question
-for the tick-level live recording, not for minute data.
+Only speed, and the live recording says it is too little. The "follow Kalshi" trades at the same instant made +2c to
++6c on minute data, about 1-3 a day across all leagues. The Dec 26 recording (19 NBA and NHL games, tick by tick) shows
+how long those chances really last:
+
+- Kalshi's mid moved 5c or more within 10 seconds 538 times. In 238 of them, Polymarket US still had an ask at least 2c
+  under Kalshi's new mid.
+- That cheap ask lasted **0.07 seconds** in the median case (90% gone by 0.39 s). Only 6 lasted a second or more; the
+  longest was 8.8 s.
+- Size there: median 234 contracts, so size is not the limit; time is.
+
+An order sent from a home computer takes roughly a tenth of a second or more to reach Polymarket US, so most of these are
+gone before it arrives, and the few that last a second are about 6 a night. That is a race against bots sitting next to
+the exchange, not a strategy for a $35 account. One night of data; the script is `~/.arbtrade/lag_after_kalshi_moves.py`
+on Adi's Mac.
 
 ## Limits
 
