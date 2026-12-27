@@ -280,10 +280,16 @@ COLS = ["start", "date", "A", "B", "codeA", "codeB", "won", "poly_fee", "slug", 
         "kAb", "kAa", "kBb", "kBa", "p", "pb", "pa"]
 
 
+# Polymarket US stamps each price-history point at the start of its minute; Kalshi's candles are stamped at the end.
+# Matched against Kalshi, a Polymarket US point lines up with the Kalshi candle one minute later (docs/HEDGE-TESTS.md),
+# so without this shift the grid shows Polymarket a minute early: a peek at the future that fakes gaps.
+POLY_US_CLOCK_S = 60
+
+
 def build_rows(rows, step):
     out = []
     for r in rows:
-        pq = {int(k): v for k, v in r["polyus"].items()}
+        pq = {int(k) + POLY_US_CLOCK_S: v for k, v in r["polyus"].items()}
         kq = [{int(k): v for k, v in q.items()} for q in r["kalshi"]]
         if not pq or not all(kq):
             continue
@@ -343,7 +349,7 @@ def build():
     ipath = os.path.join(OUT, "xv_index.js")
     text = open(ipath, encoding="utf-8").read()
     idx = json.loads(text[text.index("=") + 1:].rstrip().rstrip(";"))
-    idx["us"] = {"built": time.strftime("%Y-%m-%d"), "leagues": us}
+    idx["us"] = {"built": time.strftime("%Y-%m-%d"), "poly_clock_s": POLY_US_CLOCK_S, "leagues": us}
     with open(ipath, "w", encoding="utf-8") as f:
         f.write("window.ARB_INDEX=")
         json.dump(idx, f, ensure_ascii=False)
