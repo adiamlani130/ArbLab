@@ -6,6 +6,13 @@
   "status": "live",
   "title": "Late in any game, buy the team priced 85-95c"
  },
+ "longshot_no_3_15": {
+  "domain": "markets",
+  "registered": 1798392265,
+  "sha256": "ec968b55d64704473ac57f95203456dc6b85e498970b35468ecf7546b522fe2e",
+  "status": "live",
+  "title": "Outside sports: buy NO when YES is 3-15c the day before the event"
+ },
  "mentions_no_40_60": {
   "domain": "markets",
   "registered": 1795673053,
@@ -27,11 +34,25 @@
   "status": "live",
   "title": "Outside sports: buy NO at 60-70c the day before the event"
  },
+ "planning_fallacy_no": {
+  "domain": "markets",
+  "registered": 1798392265,
+  "sha256": "4a1f14dea81a85ecd38053d95ef2c1cd382f1dfc1ba5e6421179e8f9849b80d1",
+  "status": "live",
+  "title": "\"Will it happen by [date]?\" markets: buy NO about two weeks before the deadline"
+ },
  "pregame_favorite_70_90": {
   "domain": "games",
   "registered": 1795673053,
   "sha256": "5e49ce0352f1bed1075b4681877b73bdf7c1d917bca637975c08534db3f6d51b",
   "status": "live",
   "title": "Before the start, buy the favorite priced 70-90c"
+ },
+ "pregame_favorite_90_97": {
+  "domain": "games",
+  "registered": 1798392265,
+  "sha256": "0632232e85280bb81d52f128d35723697d9a5ce635a23348765c172ab83baadd",
+  "status": "live",
+  "title": "Before the start, buy the favorite priced 90-97c"
  }
 }
