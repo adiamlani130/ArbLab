@@ -5,6 +5,7 @@
 // A game holds, on one time grid (`step` seconds, starting an hour before the scheduled start):
 //   k[s].bid / k[s].ask  Kalshi's best bid and ask on team s's own market (Kalshi lists each team as a yes/no market)
 //   p                    Polymarket's price for team A (last trade / midpoint; team B's is 100 - p)
+//   pb / pa              Polymarket US only: team A's real best bid and ask (from the book), so no spread is assumed
 // All prices are in cents. A missing value is NaN.
 //
 // Rules every strategy follows (docs/LEAKAGE.md):
@@ -42,7 +43,7 @@
       return { league, step, start: g("start"), date: g("date"), names: [g("A"), g("B")], codes: [g("codeA"), g("codeB")],
         won: g("won"), polyRate: g("poly_fee"), slug: g("slug"), event: g("event"), t0: g("start") - index.before_min * 60,
         k: [{ bid: dec(g("kAb")), ask: dec(g("kAa")) }, { bid: dec(g("kBb")), ask: dec(g("kBa")) }], p: dec(g("p")),
-        n: g("p").length };
+        n: g("p").length, ...("pb" in ix ? { pb: dec(g("pb")), pa: dec(g("pa")) } : {}) };
     });
   }
 
@@ -51,25 +52,34 @@
   const kLive = (g, s, i) => g.k[s].ask[i] - g.k[s].bid[i] <= 30 && g.k[s].bid[i] > 0 && g.k[s].ask[i] < 100;
   // Polymarket clears resting orders when a game starts; the prints in the next minutes are stale or one-off trades,
   // so its price isn't used for `polyBlackout` minutes from the scheduled start.
-  const pLive = (g, i, o) => { if (!(g.p[i] > 0 && g.p[i] < 100)) return false; const t = g.t0 + i * g.step;
+  // With a real book (Polymarket US), it needs a two-sided quote: 0 < bid <= ask < 100.
+  const hasBook = (g) => !!g.pa;
+  const pLive = (g, i, o) => {
+    if (hasBook(g) ? !(g.pb[i] > 0 && g.pa[i] < 100 && g.pb[i] <= g.pa[i]) : !(g.p[i] > 0 && g.p[i] < 100)) return false;
+    const t = g.t0 + i * g.step;
     return !(o && t >= g.start && t < g.start + o.polyBlackout * 60); };
   const polyMid = (g, s, i) => (s === 0 ? g.p[i] : 100 - g.p[i]);
 
   // Ways to back team s, and what each costs to buy (cents) or pays to sell. NaN when not available.
   //   kalshi_yes: YES on team s's own market
   //   kalshi_no:  NO on the other team's market (pays if the other team doesn't win, which is team s in a two-team game)
-  //   poly:       team s's outcome token on Polymarket, at the price plus an assumed half-spread
+  //   poly:       team s's outcome on Polymarket: at its real ask (Polymarket US), or the price plus an assumed
+  //               half-spread (international, which has no recorded bid or ask)
   const INSTRUMENTS = ["kalshi_yes", "kalshi_no", "poly"];
   const venueOf = (inst) => (inst === "poly" ? "poly" : "kalshi");
   function buyPrice(g, inst, s, i, o) {
     if (inst === "kalshi_yes") return kLive(g, s, i) ? g.k[s].ask[i] : NAN;
     if (inst === "kalshi_no") return kLive(g, 1 - s, i) ? 100 - g.k[1 - s].bid[i] : NAN;
-    return pLive(g, i, o) ? Math.min(99.5, polyMid(g, s, i) + o.halfSpread) : NAN;
+    if (!pLive(g, i, o)) return NAN;
+    if (hasBook(g)) return s === 0 ? g.pa[i] : 100 - g.pb[i];
+    return Math.min(99.5, polyMid(g, s, i) + o.halfSpread);
   }
   function sellPrice(g, inst, s, i, o) {
     if (inst === "kalshi_yes") return kLive(g, s, i) ? g.k[s].bid[i] : NAN;
     if (inst === "kalshi_no") return kLive(g, 1 - s, i) ? 100 - g.k[1 - s].ask[i] : NAN;
-    return pLive(g, i, o) ? Math.max(0.5, polyMid(g, s, i) - o.halfSpread) : NAN;
+    if (!pLive(g, i, o)) return NAN;
+    if (hasBook(g)) return s === 0 ? g.pb[i] : 100 - g.pa[i];
+    return Math.max(0.5, polyMid(g, s, i) - o.halfSpread);
   }
   const allIn = (g, inst, s, i, o) => { const c = buyPrice(g, inst, s, i, o); return c + feeCents(venueOf(inst), c, o.contracts, o, g.polyRate); };
   // The cheapest way to buy team s among `insts`: [instrument, price], price NaN if none is available.
@@ -232,6 +242,6 @@
       kinds: done.reduce((m, t) => ((m[t.kind] = (m[t.kind] || 0) + 1), m), {}) };
   }
 
-  const API = { STRATS, DEFAULTS, INSTRUMENTS, WINDOWS, FEES, feeCents, build, decoder, buyPrice, sellPrice, mid, kLive, pLive, options, run, summary };
+  const API = { STRATS, DEFAULTS, INSTRUMENTS, WINDOWS, FEES, feeCents, build, decoder, buyPrice, sellPrice, mid, kLive, pLive, hasBook, options, run, summary };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.ARB = API;
 })(typeof window !== "undefined" ? window : globalThis);

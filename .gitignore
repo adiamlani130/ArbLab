@@ -10,3 +10,4 @@ data/forward_cache/
 __pycache__/
 data/ladder_cache/
 data/xv_cache/
+data/xvus_cache/

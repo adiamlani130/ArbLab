@@ -53,7 +53,7 @@
         <div class="row2">
           <label class="field"><span>Polymarket fee</span>
             <select id="o-polyFee"><option value="us">US · 6.95%</option><option value="intl">Intl · market rate</option><option value="none">None</option></select></label>
-          <label class="field"><span>Poly half-spread (¢)</span><input type="number" id="o-halfSpread" min="0" max="10" step="0.5"></label>
+          <label class="field" id="halfbox"><span>Poly half-spread (¢)</span><input type="number" id="o-halfSpread" min="0" max="10" step="0.5"></label>
         </div>
         <label class="field"><span>Ignore Polymarket for the first … minutes of a game</span><input type="number" id="o-polyBlackout" min="0" max="60" step="1"></label>
         <p class="hint">Polymarket clears resting orders at the start, so its first prints are stale. Kalshi fees are 7% × price × (1 − price), rounded up per order.</p>
@@ -62,6 +62,7 @@
 
       <section class="panel">
         <h3>Which games</h3>
+        <div class="seg" id="src" role="group" aria-label="Polymarket prices"></div>
         <div class="seg" id="grid" role="group" aria-label="Price grid"></div>
         <div class="chips" id="leagues"></div>
         <p class="hint" id="datanote"></p>
@@ -81,8 +82,8 @@
 
   <footer>
     <details class="more"><summary>Where the data comes from and what's assumed</summary>
-    <p><b>Where the data comes from.</b> Kalshi's public API (minute candles: best bid and ask on each team's market) and Polymarket's public price history (last trade or midpoint), matched game by game on date, team codes and the winner. The grid starts an hour before the scheduled start. Polymarket keeps 1-minute history for about 10 days and 5-minute history for about two months, so the 5-minute grid has more games and the 1-minute grid is closer to real reaction times.</p>
-    <p><b>What's assumed.</b> Kalshi fills at the real ask. Polymarket has no historical order book, so a buy pays its price plus the half-spread you set. Nothing here knows how many contracts sat at those prices: a lock on 10 contracts may not exist at 100. A fill delay of 0 is a same-snapshot upper bound that no real system gets.</p>
+    <p><b>Where the data comes from.</b> Kalshi's public API (minute candles: best bid and ask on each team's market), matched game by game on date, team codes and the winner with one of two Polymarket sources. <b>Polymarket US</b>, the site you trade on from the US: its public price history is built from the order book, so it has the real best bid and ask, about once a minute, from January 2026. <b>International</b>: Polymarket's global site, whose history is only the last trade or midpoint. The grid starts an hour before the scheduled start. Polymarket keeps 1-minute history for about 10 days and 5-minute history for about two months, so the 5-minute grid has more games and the 1-minute grid is closer to real reaction times.</p>
+    <p><b>What's assumed.</b> Kalshi fills at the real ask. On Polymarket US a buy pays the real best ask; on the international data, which has no bid or ask, a buy pays its price plus the half-spread you set. Nothing here knows how many contracts sat at those prices: a lock on 10 contracts may not exist at 100. A fill delay of 0 is a same-snapshot upper bound that no real system gets.</p>
     </details>
     <p>Research, not trading advice. Every rule you try here is one more chance to find luck: the counter above the results says how many you've tried.</p>
   </footer>

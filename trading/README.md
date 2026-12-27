@@ -117,7 +117,7 @@ If any is missing, `arb run --live` lists what's missing and stops.
 | `arb pairs discover / list / verify` | build and confirm cross-venue pairs |
 | `arb scan FILE…` | live opportunity monitor; never trades |
 | `arb run FILE… [--live] [--headless] [--minutes N] [--record TAPE]` | trade (paper unless `--live`) |
-| `arb record FILE… --minutes N` | save order books to a tape |
+| `arb record FILE… --minutes N` | save order books to a tape (only books that changed, 10 levels a side; `--depth 25` keeps more) |
 | `arb replay TAPE FILE…` | rerun strategies on a tape with paper fills, instantly |
 | `arb status` / `arb positions` | ledger, journal, live venue positions |
 | `arb kill on "reason"` / `arb kill off` | stop everything at once / resume (keyboard only) |

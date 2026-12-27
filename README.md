@@ -90,7 +90,7 @@ The trading program has its own offline suite (no keys, no orders): `cd trading 
 - `app/` - the website. `arb.html` + `arb.js` + `arbengine.js` (arbitrage lab), `sports.html` + `lab.js` + `paths.js` (strategy builder), `idea.js` (turns a plain-English idea into a builder rule), `strategies.html` (hedging), `results.html` (everything tested), `index.html` (home), research pages, `nav.js` (the one navigation bar), `data/` (price data, loaded on demand)
 - `arblab/` - the Python package: `rules.py` and `arb.py` (engines), `strategy.py` (the `.arblab.json` format), `live.py` and `arb_live.py` (live runners), `data.py`, `leagues.py`, `cli.py`, and `scan/` (live scanners: `scan.py`, `live.py`, `report.py`, `catalog.py`, `relations.py`, `fees.py`, `bankroll.py`)
 - `trading/` - the trading program (its own README and tests)
-- `scripts/` - data pulls: `pull_crossvenue.py` (Kalshi × Polymarket), `pull_sports.py`, `pull_stocks.py`, and others
+- `scripts/` - data pulls: `pull_crossvenue.py` (Kalshi × international Polymarket), `pull_crossvenue_us.py` (Kalshi × Polymarket US, with its real bid and ask; run it on a computer that can reach gateway.polymarket.us), `pull_sports.py`, `pull_stocks.py`, and others
 - `analysis/` - research engines and searches (`engine.py`, `discover.py`, `evolve.py`, `zoo.py`, ...)
 - `forward/` - the daily forward test
 - `tests/`, `docs/`, `data/`, `results/`, `colab/`
@@ -100,7 +100,7 @@ The trading program has its own offline suite (no keys, no orders): `cd trading 
 | To... | Edit |
 |---|---|
 | Add an arbitrage strategy | a function in `app/arbengine.js` (`STRATS`) and the same in `arblab/arb.py`, a parameter form in `app/arb.js`, and a case in `tests/test_arb.py` (the parity test makes sure the two engines agree) |
-| Add a league to the arbitrage lab | `LEAGUES` in `scripts/pull_crossvenue.py`, then `python scripts/pull_crossvenue.py` |
+| Add a league to the arbitrage lab | `LEAGUES` in `scripts/pull_crossvenue.py`, then `python scripts/pull_crossvenue.py` (and `US_CODE` in `scripts/pull_crossvenue_us.py`, then `python scripts/pull_crossvenue_us.py`) |
 | Add an arbitrage pattern to the live scan | a check in `arblab/scan/scan.py` and an entry in `arblab/scan/catalog.py` with its mechanism and source |
 | Add or rename a page in the menu | `PAGES` at the top of `app/nav.js` |
 | Add an example strategy to the builder | `window.PRESETS.push(...)` at the bottom of `app/paths.js` |
