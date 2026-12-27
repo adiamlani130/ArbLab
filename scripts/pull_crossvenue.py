@@ -352,9 +352,13 @@ def build():
             index.setdefault(lg, {"label": label, "series": series, "minutes": minutes})[f"n{tag2}"] = len(out)
             index[lg][f"first{tag2}"], index[lg][f"last{tag2}"] = out[-1][1], out[0][1]
             log(f"{name}: {len(out)} games")
-    with open(os.path.join(OUT, "xv_index.js"), "w", encoding="utf-8") as f:
+    ipath, keep = os.path.join(OUT, "xv_index.js"), {}
+    if os.path.exists(ipath):                    # keep the Polymarket US section (scripts/pull_crossvenue_us.py)
+        text = open(ipath, encoding="utf-8").read()
+        keep = {k: v for k, v in json.loads(text[text.index("=") + 1:].rstrip().rstrip(";")).items() if k == "us"}
+    with open(ipath, "w", encoding="utf-8") as f:
         f.write("window.ARB_INDEX=")
-        json.dump({"built": time.strftime("%Y-%m-%d"), "alphabet": ALPHA, "before_min": BEFORE_MIN, "leagues": index},
+        json.dump({"built": time.strftime("%Y-%m-%d"), "alphabet": ALPHA, "before_min": BEFORE_MIN, "leagues": index, **keep},
                   f, ensure_ascii=False)
         f.write(";\n")
 

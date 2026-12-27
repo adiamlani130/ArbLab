@@ -10,7 +10,8 @@ Use it from a terminal or a notebook to sweep settings the page can't:
 
 A game holds Kalshi's bid and ask on both team markets and Polymarket's price for team A, in cents, on one grid
 that starts an hour before the scheduled start. Every decision reads only the past; orders fill `delay` samples
-later. Polymarket's history has no bid or ask, so buying there costs its price plus `halfSpread`.
+later. The international Polymarket history has no bid or ask, so buying there costs its price plus `halfSpread`;
+the Polymarket US data (`arb.load(..., source="us")`) has the real best bid and ask, so no spread is assumed.
 """
 from __future__ import annotations
 
@@ -61,15 +62,17 @@ def fee_cents(venue: str, c: float, n: int, o: dict, rate: float) -> float:
 
 
 # ---------------------------------------------------------------------------------------------- data
-def load(leagues, step: int = 300) -> list:
-    """Games from app/data/xv{5|1}_<league>.js (built by scripts/pull_crossvenue.py)."""
+def load(leagues, step: int = 300, source: str = "intl") -> list:
+    """Games from app/data/xv{5|1}_<league>.js (source "intl": international Polymarket, built by
+    scripts/pull_crossvenue.py) or app/data/xvus{5|1}_<league>.js (source "us": Polymarket US with its real bid and
+    ask, built by scripts/pull_crossvenue_us.py)."""
     idx = read_js(DATA / "xv_index.js")
     code = {ch: i / 2 for i, ch in enumerate(idx["alphabet"])}
     dec = lambda s: [code.get(ch, NAN) for ch in s]
     tag = "5" if step == 300 else "1"
     games = []
     for lg in leagues:
-        path = DATA / f"xv{tag}_{lg}.js"
+        path = DATA / f"xv{'us' if source == 'us' else ''}{tag}_{lg}.js"
         if not path.exists():
             continue
         t = read_js(path)
@@ -80,7 +83,8 @@ def load(leagues, step: int = 300) -> list:
                               codes=[g("codeA"), g("codeB")], won=g("won"), polyRate=g("poly_fee"), slug=g("slug"),
                               event=g("event"), t0=g("start") - idx["before_min"] * 60,
                               k=[dict(bid=dec(g("kAb")), ask=dec(g("kAa"))), dict(bid=dec(g("kBb")), ask=dec(g("kBa")))],
-                              p=dec(g("p")), n=len(g("p"))))
+                              p=dec(g("p")), n=len(g("p")),
+                              **({"pb": dec(g("pb")), "pa": dec(g("pa"))} if "pb" in ix else {})))
     return games
 
 
@@ -90,10 +94,19 @@ def k_live(g, s, i):
     return k["ask"][i] - k["bid"][i] <= 30 and k["bid"][i] > 0 and k["ask"][i] < 100
 
 
+def has_book(g) -> bool:
+    return "pa" in g
+
+
 def p_live(g, i, o=None):
     """A Polymarket price is usable strictly inside (0, 100) and outside the start blackout: Polymarket clears
-    resting orders when a game starts, and the prints in the next minutes are stale or one-off trades."""
-    if not 0 < g["p"][i] < 100:
+    resting orders when a game starts, and the prints in the next minutes are stale or one-off trades.
+    With a real book (Polymarket US) it needs a two-sided quote: 0 < bid <= ask < 100."""
+    if has_book(g):
+        b, a = g["pb"][i], g["pa"][i]
+        if not (b > 0 and a < 100 and b <= a):        # NaN fails every comparison
+            return False
+    elif not 0 < g["p"][i] < 100:
         return False
     t = g["t0"] + i * g["step"]
     return not (o and g["start"] <= t < g["start"] + o["polyBlackout"] * 60)
@@ -110,13 +123,21 @@ def venue_of(inst):
 def buy_price(g, inst, s, i, o):
     if inst == "kalshi_yes": return g["k"][s]["ask"][i] if k_live(g, s, i) else NAN
     if inst == "kalshi_no": return 100 - g["k"][1 - s]["bid"][i] if k_live(g, 1 - s, i) else NAN
-    return min(99.5, poly_mid(g, s, i) + o["halfSpread"]) if p_live(g, i, o) else NAN
+    if not p_live(g, i, o):
+        return NAN
+    if has_book(g):
+        return g["pa"][i] if s == 0 else 100 - g["pb"][i]
+    return min(99.5, poly_mid(g, s, i) + o["halfSpread"])
 
 
 def sell_price(g, inst, s, i, o):
     if inst == "kalshi_yes": return g["k"][s]["bid"][i] if k_live(g, s, i) else NAN
     if inst == "kalshi_no": return 100 - g["k"][1 - s]["ask"][i] if k_live(g, 1 - s, i) else NAN
-    return max(0.5, poly_mid(g, s, i) - o["halfSpread"]) if p_live(g, i, o) else NAN
+    if not p_live(g, i, o):
+        return NAN
+    if has_book(g):
+        return g["pb"][i] if s == 0 else 100 - g["pa"][i]
+    return max(0.5, poly_mid(g, s, i) - o["halfSpread"])
 
 
 def all_in(g, inst, s, i, o):

@@ -1,5 +1,7 @@
 """Strategies, file loading, pairs and the whole engine running on simulated books."""
 import asyncio
+import gzip
+import json
 import tempfile
 import unittest
 from decimal import Decimal as D
@@ -10,7 +12,7 @@ from arbtrade.core.clock import SimClock
 from arbtrade.core.types import Outcome, Venue
 from arbtrade.engine import Engine, LiveNotAllowed
 from arbtrade.marketdata.feeds import MarketData
-from arbtrade.marketdata.tape import TapeRecorder, replay
+from arbtrade.marketdata.tape import TapeRecorder, read_tape, replay
 from arbtrade.pairs import kalshi_event_date, load_pairs, mark_verified, match_game, save_pairs
 from arbtrade.strategy.loader import StrategyFileError, parse_arb, read_doc
 
@@ -264,8 +266,35 @@ class EngineTest(unittest.TestCase):
             await settle(e)
             return n, e
         n, e = asyncio.run(go())
-        self.assertEqual(n, 4)
+        self.assertEqual(n, 3)                     # 4 updates; the book that did not change is not written twice
         self.assertEqual(e.strategies[0].stats.complete, 1)
+
+    def test_tape_writes_only_changed_books_at_its_depth(self):
+        async def go():
+            tape = Path(tempfile.mkdtemp()) / "t.jsonl.gz"
+            md = MarketData(SimClock())
+            rec = TapeRecorder(tape, depth=1)
+            md.subscribe(rec)
+            books(md, 47, 50)
+            for _ in range(3):                          # the same books three times: written once
+                for b in list(md.books.values()):
+                    await md.publish(b)
+            rec.close()
+            return tape, rec
+        tape, rec = asyncio.run(go())
+        lines = list(read_tape(tape))
+        self.assertEqual(rec.seen, 3 * rec.lines)
+        self.assertEqual(len(lines), rec.lines)
+        self.assertTrue(all(len(l["y"]) <= 1 and len(l["n"]) <= 1 for l in lines))
+
+    def test_a_tape_cut_off_mid_write_still_reads(self):
+        tape = Path(tempfile.mkdtemp()) / "cut.jsonl.gz"
+        rows = [{"t": i, "k": "kalshi:X", "s": "open", "y": [["0.4", "10"]], "n": [["0.5", "10"]]} for i in range(500)]
+        whole = gzip.compress("".join(json.dumps(r) + "\n" for r in rows).encode())
+        tape.write_bytes(whole[: len(whole) * 2 // 3])  # no trailer, last line half written
+        got = list(read_tape(tape))
+        self.assertGreater(len(got), 0)
+        self.assertEqual([r["t"] for r in got], list(range(len(got))))
 
 
 class LiveGate(unittest.TestCase):

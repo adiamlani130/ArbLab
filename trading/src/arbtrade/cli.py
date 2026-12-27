@@ -342,9 +342,15 @@ def _run(args, *, observe: bool) -> int:
             return 2
         if args.record:
             from .marketdata.tape import TapeRecorder
-            rec = TapeRecorder(Path(args.record))
+            rec = TapeRecorder(Path(args.record), depth=getattr(args, "depth", None) or 10)
             engine.md.subscribe(rec)
-        await _run_engine(engine, dashboard=not args.headless, minutes=args.minutes, detail=getattr(args, "detail", False))
+        try:
+            await _run_engine(engine, dashboard=not args.headless, minutes=args.minutes, detail=getattr(args, "detail", False))
+        finally:
+            if args.record:
+                rec.close()                              # writes the gzip trailer, so the tape is a whole file
+                console.print(f"tape: {rec.lines:,} changed books written of {rec.seen:,} updates "
+                              f"({Path(args.record).stat().st_size / 1e6:,.1f} MB) -> {args.record}")
         _summary(engine)
         return 0
 
@@ -564,12 +570,14 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--detail", action="store_true", help="the full trader's screen instead of the simple one")
         p.add_argument("--minutes", type=float, help="stop after this many minutes")
         p.add_argument("--record", help="also save every book update to this tape file")
+        p.add_argument("--depth", type=int, default=10, help="price levels per side to save on the tape (default 10)")
         p.set_defaults(fn=fn)
 
     p = sub.add_parser("record", help="record order books to a tape for replay")
     p.add_argument("strategy", nargs="+")
     p.add_argument("--minutes", type=float, default=60)
     p.add_argument("--record", help="tape path (default ~/.arbtrade/tapes/...)")
+    p.add_argument("--depth", type=int, default=10, help="price levels per side to save (default 10)")
     p.set_defaults(fn=cmd_record)
 
     p = sub.add_parser("replay", help="replay a tape through strategies, paper fills, instantly")

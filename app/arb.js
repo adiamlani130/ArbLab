@@ -50,22 +50,30 @@
   const KIND = { locked: "locked", legged: "one leg only", missed: "missed", held: "held to result", converged: "prices met", "timed out": "timed out" };
 
   // ------------------------------------------------------------------ state (mirrored in the URL so a link reproduces the test)
-  const leagueIds = Object.keys(IX.leagues);
-  const S = { strat: "lock", grid: "5", leagues: [...leagueIds], o: {}, pick: null };
+  // Two sources of Polymarket prices: Polymarket US (real best bid and ask, the site you trade on) and the
+  // international site (last price only). The index lists each source's leagues.
+  const SRC = { us: (IX.us && IX.us.leagues) || {}, intl: IX.leagues };
+  const SRC_LABEL = { us: "Polymarket US · real bid & ask", intl: "International · price only" };
+  const hasUS = Object.keys(SRC.us).length > 0;
+  const LG = () => SRC[S.src];
+  const S = { src: hasUS ? "us" : "intl", strat: "lock", grid: "5", leagues: [], o: {}, pick: null };
+  const leagueIds = () => Object.keys(LG());
+  S.leagues = leagueIds();
   const tried = new Set();                          // every distinct variant run this visit (the multiple-testing count)
-  const loaded = {};                                // "5_nba" -> games
+  const loaded = {};                                // "us5_nba" -> games
 
   function readHash() {
     try {
       const h = JSON.parse(decodeURIComponent(location.hash.slice(1)) || "{}");
+      if (h.p === "intl" || (h.p === "us" && hasUS)) S.src = h.p;
       if (STRATS[h.s]) S.strat = h.s;
       if (h.g === "1" || h.g === "5") S.grid = h.g;
-      if (Array.isArray(h.l)) S.leagues = h.l.filter((l) => IX.leagues[l]);
+      S.leagues = Array.isArray(h.l) ? h.l.filter((l) => LG()[l]) : leagueIds();
       if (h.o && typeof h.o === "object") S.o = h.o;
     } catch (e) { /* a broken link just starts from the defaults */ }
-    if (!S.leagues.length) S.leagues = [...leagueIds];
+    if (!S.leagues.length) S.leagues = leagueIds();
   }
-  const writeHash = () => history.replaceState(null, "", "#" + encodeURIComponent(JSON.stringify({ s: S.strat, g: S.grid, l: S.leagues, o: S.o })));
+  const writeHash = () => history.replaceState(null, "", "#" + encodeURIComponent(JSON.stringify({ p: S.src, s: S.strat, g: S.grid, l: S.leagues, o: S.o })));
   const opts = () => A.options(S.strat, S.o);
 
   // ------------------------------------------------------------------ controls
@@ -92,13 +100,17 @@
     $("execbox").hidden = S.strat !== "lock";
     ["exec", "polyFee"].forEach((k) => ($(`o-${k}`).value = o[k]));
     ["contracts", "halfSpread", "polyBlackout"].forEach((k) => ($(`o-${k}`).value = o[k]));
+    $("halfbox").hidden = S.src === "us";             // Polymarket US has its real ask; nothing to assume
+
+    seg($("src"), (hasUS ? ["us", "intl"] : ["intl"]).map((v) => [v, SRC_LABEL[v]]), S.src, (v) => {
+      S.src = v; S.leagues = leagueIds(); S.pick = null; drawControls(); eyebrow(); run(); });
 
     seg($("grid"), [["5", "5-minute grid"], ["1", "1-minute grid"]], S.grid, (v) => { S.grid = v; drawControls(); run(); });
-    $("leagues").innerHTML = leagueIds.map((l) => {
-      const L = IX.leagues[l], n = L[`n${S.grid}`] || 0;
+    $("leagues").innerHTML = leagueIds().map((l) => {
+      const L = LG()[l], n = L[`n${S.grid}`] || 0;
       return `<button type="button" class="chip" data-l="${l}" aria-pressed="${S.leagues.includes(l)}"${n ? "" : " disabled"}>${esc(L.label)} <i>${n}</i></button>`;
     }).join("");
-    const on = S.leagues.map((l) => IX.leagues[l]).filter((L) => L[`n${S.grid}`]);
+    const on = S.leagues.map((l) => LG()[l]).filter((L) => L[`n${S.grid}`]);
     const first = on.map((L) => L[`first${S.grid}`]).sort()[0], last = on.map((L) => L[`last${S.grid}`]).sort().pop();
     $("datanote").textContent = on.length ? `${on.reduce((s, L) => s + L[`n${S.grid}`], 0)} games, ${first} to ${last}. Prices every ${S.grid === "1" ? "minute" : "5 minutes"}.` : "Pick a league.";
   }
@@ -134,12 +146,12 @@
 
   // ------------------------------------------------------------------ data (each league file loads once, on demand)
   function loadLeague(l, grid) {
-    const key = `${grid}_${l}`;
+    const pre = S.src === "us" ? "xvus" : "xv", key = `${pre}${grid}_${l}`;
     if (loaded[key]) return Promise.resolve(loaded[key]);
     return new Promise((ok, fail) => {
       const s = document.createElement("script");
-      s.src = `data/xv${grid}_${l}.js`;
-      s.onload = () => { loaded[key] = A.build(window.ARB_DATA[`xv${grid}_${l}`], IX, l, grid === "1" ? 60 : 300); ok(loaded[key]); };
+      s.src = `data/${key}.js`;
+      s.onload = () => { loaded[key] = A.build(window.ARB_DATA[key], IX, l, grid === "1" ? 60 : 300); ok(loaded[key]); };
       s.onerror = () => fail(new Error(`Couldn't load ${s.src}`));
       document.head.appendChild(s);
     });
@@ -149,7 +161,7 @@
   let trades = [], games = [], token = 0, tableSort = "date";
   async function run() {
     writeHash();
-    const my = ++token, grid = S.grid, on = S.leagues.filter((l) => IX.leagues[l][`n${grid}`]);
+    const my = ++token, grid = S.grid, on = S.leagues.filter((l) => LG()[l] && LG()[l][`n${grid}`]);
     if (!on.length) { $("out").innerHTML = `<div class="empty">Pick at least one league on the left.</div>`; return; }
     let parts;
     try { parts = await Promise.all(on.map((l) => loadLeague(l, grid))); }
@@ -158,7 +170,7 @@
     games = parts.flat();
     const o = opts();
     trades = A.run(games, S.strat, o);
-    tried.add(JSON.stringify([S.strat, o, grid, [...on].sort()]));
+    tried.add(JSON.stringify([S.src, S.strat, o, grid, [...on].sort()]));
     // The same rule at every fill delay: the honest test of whether an edge survives reaction time.
     const delays = [0, 1, 2, 3].map((d) => ({ d, s: d === o.delay ? A.summary(trades, o.contracts) : A.summary(A.run(games, S.strat, { ...o, delay: d }), o.contracts) }));
     if (S.pick != null && !trades[S.pick]) S.pick = null;
@@ -212,7 +224,8 @@
     const notes = [];
     if (o.delay === 0) notes.push("A fill delay of 0 buys at the same snapshot that triggered the rule. No real system can do that; treat it as the ceiling.");
     const buysPoly = S.strat === "lock" || (S.strat === "gap" && o.buyOn === "poly") || (S.strat === "lag" && o.leader === "kalshi");
-    if (buysPoly) notes.push(`Polymarket buys pay its last price plus ${o.halfSpread}¢. Its real ask at that moment isn't recorded.`);
+    if (buysPoly && S.src === "us") notes.push(`Polymarket US buys pay its real best ask, sampled every ${S.grid === "1" ? "minute" : "5 minutes"}. Gaps shorter than that don't show here; the trading program's live recordings catch those.`);
+    else if (buysPoly) notes.push(`Polymarket buys pay its last price plus ${o.halfSpread}¢. Its real ask at that moment isn't recorded.`);
     notes.push("Results are per contract and assume the size was there. Thin books often show a price for only a few contracts.");
     return `<div class="compare">${notes.map(esc).join(" ")}</div>`;
   }
@@ -322,9 +335,9 @@
     const name = `${st.name} ${S.strat === "lock" ? `${o.legA}/${o.legB} ≥${o.minEdge}¢` : S.strat === "gap" ? `${o.buyOn} gap ≥${o.gap}¢` : `${o.leader} leads ${o.move}¢`}`;
     const file = {
       format: "arblab.strategy/1", kind: "arb", name, created: new Date().toISOString(), source_url: location.href,
-      rule: { strategy: S.strat, params, window: o.window, leagues: S.leagues.map((l) => ({ id: l, series: IX.leagues[l].series })) },
+      rule: { strategy: S.strat, params, window: o.window, leagues: S.leagues.map((l) => ({ id: l, series: LG()[l].series })) },
       execution: { delay_samples: o.delay, grid_seconds: S.grid === "1" ? 60 : 300, exec: o.exec, contracts: o.contracts,
-        poly_fee: o.polyFee, poly_half_spread: o.halfSpread, poly_blackout_min: o.polyBlackout, paper: true },
+        poly_source: S.src, poly_fee: o.polyFee, poly_half_spread: S.src === "us" ? 0 : o.halfSpread, poly_blackout_min: o.polyBlackout, paper: true },
       backtest: s.n ? { games: games.length, trades: s.n, mean_cents: +s.mean.toFixed(3), ci95_cents: [+s.lo.toFixed(3), +s.hi.toFixed(3)],
         win_rate: +s.won.toFixed(4), fees_cents: +s.fees.toFixed(3), variants_tried: tried.size, data_built: IX.built } : { trades: 0 },
     };
@@ -336,7 +349,9 @@
   }
 
   // ------------------------------------------------------------------ start
-  const total = leagueIds.reduce((s, l) => s + (IX.leagues[l].n5 || 0), 0);
-  $("eyebrow").textContent = `Kalshi × Polymarket · ${total.toLocaleString()} matched games · ${leagueIds.length} leagues`;
-  readHash(); wireStatic(); drawControls(); run();
+  function eyebrow() {
+    const ids = leagueIds(), total = ids.reduce((s, l) => s + (LG()[l].n5 || 0), 0);
+    $("eyebrow").textContent = `Kalshi × ${S.src === "us" ? "Polymarket US" : "Polymarket (international)"} · ${total.toLocaleString()} matched games · ${ids.length} leagues`;
+  }
+  readHash(); wireStatic(); drawControls(); eyebrow(); run();
 })();
