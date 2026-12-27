@@ -6,7 +6,7 @@
   const PRESETS = window.PRESETS.map((p, i) => Object.assign({ i }, p)).filter((p) => DS[p.ds]);
   const STAKE = 10;
   const S = { ds: Object.keys(DS)[0], moment: null, side: null, pmin: 1, pmax: 99, filters: [], from: "", to: "",
-              take: "all", n: 1000, seed: 1, tab: "bet", x: null, bins: 5, preset: null, params: {}, exit: {} };
+              take: "all", n: 1000, seed: 1, tab: "bet", x: null, bins: 5, preset: null, params: {}, exit: {}, leg2: null };
 
   // ---------------------------------------------------------------- math
   const fee = (p, c) => Math.ceil(0.07 * c * p * (1 - p) * 100 - 1e-9) / 100;
@@ -28,7 +28,7 @@
   const fmtVal = (c, v) => v == null ? "—" : c.type === "bool" ? (v ? "Yes" : "No") : c.pct ? (v * 100).toFixed(0) + "¢" : typeof v === "number" ? +v.toFixed(1) : v;
 
   // ---------------------------------------------------------------- the strategy as a link, and saved strategies
-  const KEYS = ["ds", "moment", "side", "pmin", "pmax", "filters", "from", "to", "take", "n", "seed", "params", "exit"];
+  const KEYS = ["ds", "moment", "side", "pmin", "pmax", "filters", "from", "to", "take", "n", "seed", "params", "exit", "leg2"];
   const snapshot = () => { const o = {}; KEYS.forEach((k) => (o[k] = S[k])); if (ds().leagues) o.on = ds().leagues.filter((l) => ds().on[l]); return o; };
   function restore(o) {
     if (!o || !DS[o.ds]) return false;
@@ -39,6 +39,7 @@
   // A strategy file the trading program runs live (format: arblab/strategy.py). Only the builder's own rules.
   function exportStrategy() {
     toHash();
+    if (S.leg2) { const n = $("exportnote"); if (n) n.innerHTML = "<b>Two-buy positions can't be exported yet:</b> the trading program runs one buy per game. Remove the second buy to export the first one."; return null; }
     const st = stats(bets(sample())), r = (v) => (v == null || isNaN(v) ? null : +v.toFixed(4));
     const name = (($("savename") || {}).value || "").trim() || describe();
     const doc = {
@@ -93,6 +94,18 @@
       if (!dyn.every((f) => passes(b.x ? b.x[f.key] : null, f))) continue;
       b.r = r; b.net = b.sell != null ? sellPnl(b.p, b.sell) : pnl(b.p, b.won);
       if (b.sell != null) { b.held = b.won; b.won = b.net > 0; }
+      b.stake = STAKE;
+      // A second buy in the same game: one position, judged as a whole (both stakes, both fees, one payout each).
+      const L2 = S.leg2;
+      if (L2 && MODE === "build") {
+        const c = ds().bet(r, L2.moment, L2.side, L2.params || {}, {}, Math.max(0, b.e));
+        if (c && c.p != null && c.p > 0.009 && c.p < 0.991) {
+          const n2 = pnl(c.p, c.won);
+          b.leg2 = c; b.kind = c.s === b.s ? "double" : "hedge";
+          b.net += n2; b.stake += STAKE; b.won = b.net > 0;
+          b.pick = `${b.pick} ${Math.round(b.p * 100)}¢, then ${c.pick} ${Math.round(c.p * 100)}¢`;
+        } else b.kind = "one";
+      }
       out.push(b);
     }
     return out.sort((a, b) => a.r.date.localeCompare(b.r.date));
@@ -100,11 +113,12 @@
   function stats(B) {
     const n = B.length; if (!n) return null;
     const nets = B.map((b) => b.net), mean = nets.reduce((s, x) => s + x, 0) / n;
+    const staked = B.reduce((s, b) => s + (b.stake || STAKE), 0), ms = staked / n;     // average stake per game
     const sd = Math.sqrt(nets.reduce((s, x) => s + (x - mean) ** 2, 0) / Math.max(1, n - 1));
     const half = Math.floor(n / 2), h1 = nets.slice(0, half), h2 = nets.slice(half);
-    const avg = (a) => a.length ? a.reduce((s, x) => s + x, 0) / a.length / STAKE : NaN;
-    return { n, won: B.filter((b) => b.won).length / n, odds: odds(median(B.map((b) => b.p))), staked: STAKE * n,
-             net: mean * n, roi: mean / STAKE, lo: (mean - 1.96 * sd / Math.sqrt(n)) / STAKE, hi: (mean + 1.96 * sd / Math.sqrt(n)) / STAKE,
+    const avg = (a) => a.length ? a.reduce((s, x) => s + x, 0) / a.length / ms : NaN;
+    return { n, won: B.filter((b) => b.won).length / n, odds: odds(median(B.map((b) => b.p))), staked,
+             net: mean * n, roi: mean / ms, lo: (mean - 1.96 * sd / Math.sqrt(n)) / ms, hi: (mean + 1.96 * sd / Math.sqrt(n)) / ms,
              r1: avg(h1), r2: avg(h2), d1: B[0].r.date, d2: B[half]?.r.date, d3: B[n - 1].r.date, n1: h1.length, n2: h2.length };
   }
 
@@ -163,6 +177,22 @@
     $("pmin").value = S.pmin; $("pmax").value = S.pmax;
     $("oddsnote").textContent = `${S.pmin}¢–${S.pmax}¢ is ${odds(Math.max(.01, S.pmin / 100))} to ${odds(Math.min(.99, S.pmax / 100))} in sportsbook odds.`;
     renderFilters();
+    if ($("leg2moment")) {             // the optional second buy (builder only): in-game moments, its own side and settings
+      const ins = d.moments.filter((m) => (m.at ?? 0) > 0);
+      if (S.leg2 && !ins.some((m) => m.id === S.leg2.moment)) S.leg2 = null;
+      $("leg2moment").innerHTML = `<option value="">No second buy</option>` + ins.map((m) => `<option value="${esc(m.id)}"${S.leg2 && S.leg2.moment === m.id ? " selected" : ""}>${esc(m.label)}</option>`).join("");
+      const on = !!S.leg2; $("leg2more").hidden = !on;
+      if (on) {
+        const m = leg2Moment(), sd = d.sidesFor ? d.sidesFor(m.id) : d.sides, ps = m.params || [];
+        if (!sd.some((x) => x.id === S.leg2.side)) S.leg2.side = sd[0].id;
+        S.leg2.params = S.leg2.params || {}; ps.forEach((p) => { if (S.leg2.params[p.id] == null) S.leg2.params[p.id] = p.def; });
+        fillSelect($("leg2side"), sd, S.leg2.side);
+        $("leg2params").innerHTML = ps.map((p) => `<label class="field"><span>${esc(p.label)}</span>${p.options
+          ? `<select data-p2="${p.id}">${p.options.map((o) => `<option value="${o.id}"${o.id === S.leg2.params[p.id] ? " selected" : ""}>${esc(o.label[0].toUpperCase() + o.label.slice(1))}</option>`).join("")}</select>`
+          : `<input type="number" data-p2="${p.id}" min="${p.min}" max="${p.max}" value="${esc(S.leg2.params[p.id])}">`}</label>`).join("");
+        $("leg2params").hidden = !ps.length;
+      }
+    }
     if (!S.x || !col(S.x)) S.x = d.defaultX;
     $("xcol").innerHTML = d.cols.filter((c) => c.type !== "date" && c.type !== "text").map((c) =>
       `<option value="${c.key}"${c.key === S.x ? " selected" : ""}>${esc(c.label)}${c.at > momentAt() ? " (after your bet)" : ""}</option>`).join("");
@@ -241,6 +271,11 @@
   // ---------------------------------------------------------------- views
   const sideLabel = () => sides().find((s) => s.id === S.side).label.toLowerCase();
   const momentLabel = () => { const m = moment(); return typeof m.phrase === "function" ? m.phrase(S.params) : m.phrase || m.label.toLowerCase(); };
+  // The optional second buy, in words: ", then buying the team that triggered it the first time either team drops 5¢ within 2 minutes"
+  const leg2Moment = () => S.leg2 && ds().moments.find((m) => m.id === S.leg2.moment);
+  const leg2Label = () => { const m = leg2Moment(); if (!m) return ""; const sd = (ds().sidesFor ? ds().sidesFor(m.id) : ds().sides).find((x) => x.id === S.leg2.side);
+    const who = S.leg2.side === "trig" && /crash|drop/.test(m.id) ? "the side whose price fell" : S.leg2.side === "trig" && /spike|rise/.test(m.id) ? "the side whose price jumped" : sd ? sd.label.toLowerCase() : "a team";
+    return `, then buying ${who} ${typeof m.phrase === "function" ? m.phrase(S.leg2.params || {}) : m.phrase || m.label.toLowerCase()}`; };
   const exitLabel = () => { const e = S.exit, a = []; if (+e.tp) a.push(`selling at +${+e.tp}¢`); if (+e.sl) a.push(`stopping out at −${+e.sl}¢`); if (+e.tm) a.push(`selling after ${+e.tm} minutes`);
     return a.length && ds().exits && momentAt() > 0 ? ` (${a.join(", ")}, otherwise holding to the end)` : ""; };
   function renderBet(rows) {
@@ -265,8 +300,8 @@
       : ["bad", "Loses money", "It lost money after fees. The loss could partly be bad luck, but there's no sign of an edge."];
     v.innerHTML = `<div style="display:grid;gap:16px">
       <div class="verdict ${verdict[0]}"><b class="v">${verdict[1]}</b><span>${verdict[2]}</span></div>
-      <p class="headline">Betting <b>${esc(sideLabel())}</b> ${esc(momentLabel())}${esc(exitLabel())} in <b>${st.n.toLocaleString()}</b> ${ds().unit} would have ${st.net >= 0 ? "made" : "lost"} <b class="${st.net >= 0 ? "pos" : "neg"}">${money(st.net).replace(/^[+−]/, "")}</b> on $${st.staked.toLocaleString()} staked, a <b class="${st.roi >= 0 ? "pos" : "neg"}">${pct(st.roi)}</b> return.</p>
-      ${compare}
+      <p class="headline">${S.leg2 ? "Buying" : "Betting"} <b>${esc(sideLabel())}</b> ${esc(momentLabel())}${esc(exitLabel())}${esc(leg2Label())} in <b>${st.n.toLocaleString()}</b> ${ds().unit} would have ${st.net >= 0 ? "made" : "lost"} <b class="${st.net >= 0 ? "pos" : "neg"}">${money(st.net).replace(/^[+−]/, "")}</b> on $${st.staked.toLocaleString()} staked, a <b class="${st.roi >= 0 ? "pos" : "neg"}">${pct(st.roi)}</b> return.</p>
+      ${compare}${S.leg2 ? hedgeHTML(B) : ""}
       <div class="tiles">
         <div class="tile"><span>Bets</span><b>${st.n.toLocaleString()}</b></div>
         <div class="tile"><span>${exitLabel() ? "Made money" : "Won"}</span><b>${(st.won * 100).toFixed(1)}%</b></div>
@@ -285,6 +320,15 @@
         <div><h3 style="margin-bottom:8px">Latest bets</h3><div class="tablewrap" style="max-height:320px;overflow-y:auto"><table><thead><tr><th>Date</th><th>Game</th><th>Pick</th><th class="n">Price</th><th>Result</th><th class="n">P&amp;L</th></tr></thead><tbody>${recent}</tbody></table></div></div>
       </div></div>`;
     wirePnl(v, B);
+  }
+  // How the second buy played out: hedged (bought the other side), doubled up (same side again), or never triggered.
+  function hedgeHTML(B) {
+    const part = (k) => B.filter((b) => b.kind === k), row = (k, label, why) => { const x = part(k); if (!x.length) return "";
+      const net = x.reduce((a, b) => a + b.net, 0), stake = x.reduce((a, b) => a + b.stake, 0);
+      return `<tr><td><b>${label}</b><div class="hint">${why}</div></td><td class="n">${x.length.toLocaleString()}</td><td class="n ${net >= 0 ? "pos" : "neg"}">${(net < 0 ? "−$" : "+$") + Math.abs(net / x.length).toFixed(2)}</td><td class="n ${net >= 0 ? "pos" : "neg"}">${pct(net / stake)}</td></tr>`; };
+    return `<div><h3 style="margin-bottom:8px">The position, game by game</h3><div class="tablewrap"><table><thead><tr><th>What happened</th><th class="n">Games</th><th class="n">Profit per game</th><th class="n">Return</th></tr></thead><tbody>
+      ${row("hedge", "Hedged", "the second buy was the other side, so you held both")}${row("double", "Doubled up", "the second buy was the same side again: not a hedge")}${row("one", "Only the first buy", "the second buy's trigger never happened")}
+      </tbody></table></div><p class="hint" style="margin-top:6px">Every game counts as one position: $10 on the first buy, plus $10 on the second if it happened, both at the real ask after Kalshi's fee.</p></div>`;
   }
   function groups(B, key = S.x, k = Math.max(2, +S.bins)) {
     const c = col(key);
@@ -401,7 +445,7 @@
     else if (t.dataset.rm != null) { S.filters.splice(+t.dataset.rm, 1); S.preset = null; render(); }
     else if (t.id === "addfilter") { const c = ds().cols.find((c) => c.at <= momentAt() && c.type !== "date"); S.filters.push({ key: c.key }); render(); }
     else if (t.id === "reshuffle") { S.seed++; render(); }
-    else if (t.id === "scratch") { Object.assign(S, { moment: null, side: null, filters: [], from: "", to: "", take: "all", pmin: 1, pmax: 99, preset: null, tab: "bet", params: {}, exit: {} }); render(); }
+    else if (t.id === "scratch") { Object.assign(S, { moment: null, side: null, filters: [], from: "", to: "", take: "all", pmin: 1, pmax: 99, preset: null, tab: "bet", params: {}, exit: {}, leg2: null }); render(); }
     else if (["tab-bet", "tab-link", "tab-scan", "tab-mine"].includes(t.id)) { S.tab = t.id.slice(4); render(); }
     else if (t.id === "sweep") { $("sweepout").innerHTML = `<div class="empty">Running…</div>`; setTimeout(() => ($("sweepout").innerHTML = sweepHTML(sample())), 20); }
     else if (t.id === "copylink") { toHash(); const done = () => { t.textContent = "Link copied"; setTimeout(() => (t.textContent = "Copy link to this strategy"), 1600); };
@@ -415,6 +459,9 @@
   document.addEventListener("change", (e) => {
     const t = e.target;
     if (t.dataset.p) { S.params[t.dataset.p] = t.type === "number" ? Math.min(+t.max, Math.max(+t.min, +t.value || 0)) : t.value; S.preset = null; render(); return; }
+    if (t.dataset.p2) { S.leg2.params[t.dataset.p2] = t.type === "number" ? Math.min(+t.max, Math.max(+t.min, +t.value || 0)) : t.value; S.preset = null; render(); return; }
+    if (t.id === "leg2moment") { S.leg2 = t.value ? { moment: t.value, side: "trig", params: {} } : null; S.preset = null; render(); return; }
+    if (t.id === "leg2side") { S.leg2.side = t.value; S.preset = null; render(); return; }
     if (t.id.startsWith("exit-")) { S.exit[t.id.slice(5)] = t.value === "" ? null : Math.max(0, +t.value); S.preset = null; render(); return; }
     if (t.dataset.i != null) {
       const f = S.filters[+t.dataset.i];
@@ -430,7 +477,7 @@
       const p = PRESETS[+t.value];
       Object.assign(S, { ds: p.ds, moment: p.moment, side: p.side, pmin: p.pmin || 1, pmax: p.pmax || 99, from: p.from || "", to: p.to || "",
                          take: "all", filters: p.filters.map((f) => Object.assign({}, f)), preset: +t.value, tab: "bet", x: null,
-                         params: Object.assign({}, p.params), exit: Object.assign({}, p.exit) });
+                         params: Object.assign({}, p.params), exit: Object.assign({}, p.exit), leg2: p.leg2 ? JSON.parse(JSON.stringify(p.leg2)) : null });
       render();
     }
   });
@@ -449,11 +496,11 @@
     if (MODE !== "build") return null;
     Object.assign(S, { moment: r.moment, side: r.side, params: Object.assign({}, r.params), pmin: r.pmin, pmax: r.pmax,
                        exit: Object.assign({}, r.exit), filters: r.filters.map((f) => Object.assign({}, f)),
-                       from: "", to: "", take: "all", preset: null, tab: "bet" });
+                       from: "", to: "", take: "all", preset: null, tab: "bet", leg2: r.leg2 ? JSON.parse(JSON.stringify(r.leg2)) : null });
     if (r.leagues && r.leagues.length && ds().leagues) { const on = ds().on; ds().leagues.forEach((l) => (on[l] = r.leagues.includes(l))); }
     if (!sides().some((x) => x.id === S.side)) S.side = sides()[0].id;
     render();
-    return `${sideLabel()[0].toUpperCase() + sideLabel().slice(1)}, ${momentLabel()}${exitLabel()}${S.pmin > 1 || S.pmax < 99 ? `, when the price you pay is ${S.pmin}–${S.pmax}¢` : ""}.`;
+    return `${sideLabel()[0].toUpperCase() + sideLabel().slice(1)}, ${momentLabel()}${exitLabel()}${leg2Label()}${S.pmin > 1 || S.pmax < 99 ? `, when the price you pay is ${S.pmin}–${S.pmax}¢` : ""}.`;
   }
   window.ARBLAB_APPLY = applyRule;
   const ideaBox = $("idea");

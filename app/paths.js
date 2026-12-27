@@ -84,15 +84,16 @@
   ];
   function wl(w) { return (WATCH.find((x) => x.id === w) || WATCH[0]).label; }
   // Returns { i: sample index where the rule was first seen, s: which team triggered it } or null.
-  function find(r, moment, p) {
-    if (moment === "t") { const i = Math.round(p.t / r.step); return i >= 0 && i < r.n - 1 ? { i, s: r.fav } : null; }
+  // from: only a trigger after this sample counts (a second buy watches the game from the first buy's fill onward).
+  function find(r, moment, p, from = 0) {
+    if (moment === "t") { const i = Math.round(p.t / r.step); return i >= 0 && i > from - 1 && i < r.n - 1 ? { i, s: r.fav } : null; }
     const sides = watchSides(r, p.w), x = +p.x, k = Math.max(1, Math.round((p.m || 10) / r.step));
     const hi = [0, 0], lo = [100, 100];
     for (let i = 0; i < r.n - 1; i++) {
       for (const s of sides) {
         const m = midAt(r, s, i); if (!(m >= 0)) continue;
         if (m > hi[s]) hi[s] = m; if (m < lo[s]) lo[s] = m;
-        if (i === 0) continue;
+        if (i === 0 || i <= from) continue;
         const m0 = midAt(r, s, 0);
         if (moment === "below" && m0 > x && m <= x) return { i, s };
         if (moment === "above" && m0 < x && m >= x) return { i, s };
@@ -120,16 +121,16 @@
     const a = midAt(r, 0, i), b = midAt(r, 1, i); if (a === b) return null;
     return (a > b) === (side === "leader") ? 0 : 1;
   }
-  function bet(r, moment, side, p, exit) {
+  function bet(r, moment, side, p, exit, from = 0) {
     const mo = MOMENTS.find((m) => m.id === moment);
     if (mo.at <= 0) {   // before the game: one price, hold to the end
       const q = r[moment]; if (!q) return null;
       // "Favorite" means the favorite at the moment you bet. Using the closing line for an earlier bet would be peeking.
       const favNow = q[0][0] + q[0][1] >= q[1][0] + q[1][1] ? 0 : 1;
       const s = side === "fav" ? favNow : side === "dog" ? 1 - favNow : pickSide(r, side, null, 0); if (s == null) return null;
-      return { p: q[s][1] / 100, won: r.win === s, pick: r.names[s], x: { pick_fav: s === favNow, pick_home: r.home === 0 ? s === 0 : null, pick_pre: (r.pre[s][0] + r.pre[s][1]) / 200 } };
+      return { p: q[s][1] / 100, won: r.win === s, pick: r.names[s], s, e: -1, x: { pick_fav: s === favNow, pick_home: r.home === 0 ? s === 0 : null, pick_pre: (r.pre[s][0] + r.pre[s][1]) / 200 } };
     }
-    const hit = find(r, moment, p); if (!hit) return null;
+    const hit = find(r, moment, p, from); if (!hit) return null;
     const i = hit.i;
     const s = pickSide(r, side, hit, i); if (s == null) return null;
     // See it at sample i, fill at the first live quote 1-3 samples later (never at a stale or empty book).
@@ -140,7 +141,7 @@
     for (let j = 0; j <= i; j++) { const m = midAt(r, s, j); if (m > hi) hi = m; if (m < lo) lo = m;
       const z = m > 52 ? 1 : m < 48 ? -1 : 0; if (z && sd && z !== sd) flips++; if (z) sd = z; }
     const now = midAt(r, s, i), pre = (r.pre[s][0] + r.pre[s][1]) / 2, back = Math.max(0, i - Math.round(10 / r.step));
-    const out = { p: price / 100, won: r.win === s, pick: r.names[s], x: {
+    const out = { p: price / 100, won: r.win === s, pick: r.names[s], s, e, x: {
       elapsed: i * r.step, pick_fav: s === r.fav, pick_home: r.home === 0 ? s === 0 : null, pick_pre: pre / 100, pick_chg: (now - pre) / 100,
       pick_high: hi / 100, pick_low: lo / 100, off_high: (hi - now) / 100, off_low: (now - lo) / 100,
       chg10: (now - midAt(r, s, back)) / 100, flips_sofar: flips, fav_now: midAt(r, r.fav, i) / 100 } };
