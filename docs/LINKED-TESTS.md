@@ -23,11 +23,10 @@ The calendar spread lost money, and the window it bets on was not underpriced.
 | Sell every outcome (NO basket; on Polymarket, the neg-risk conversion) | Most valuable set of NO contracts that cannot all lose | 0 at 1 contract on Kalshi. Live Polymarket: best 4c on a year-long market, 1 set deep |
 | Wording divergence | Same idea, two rulebooks: when one contract's YES always implies the other's | Only safe when one is a strict superset; then it is the nested-pair test above |
 | Calendar spread | NO on "by Jan 15" + YES on "by Jan 31", 7 days before the first deadline | -6.0c a spread (95% range -10.7 to -1.0), 106 pairs in 72 events |
+| Basket of resting bids (no maker fee) | Bids on all six weather buckets, strict fills, every unfinished basket counted | -4.8c to -10.3c an event, all 8 variants, 335-342 events |
 
-**The one door left open:** Kalshi charges makers nothing on these weather, crypto and index series (their fee type is
-plain "quadratic"; only some series charge makers). The weather baskets break by 1-5c before fees in almost every
-event, so resting orders that complete a basket would keep that gap. Whether they fill without being picked off is a
-resting-order question, not an arbitrage one, and belongs to the deep-bids test.
+**Resting orders don't rescue it either** (next section): Kalshi charges makers nothing on these series, but a basket
+of resting bids loses 5-10c an event, because the bid on the bucket that is going to win is the one that doesn't fill.
 
 ## How the logic test works (with a simple example)
 
@@ -77,6 +76,33 @@ that collect them have 8 to 70 legs, need $50 to $700 of capital (a NO costs 98-
 resting at each of those bids a minute later, which the candles can't show: the trade prints at those prices were
 for 0.01 to 1 contract. Only $8.50 of it came from baskets that fit in $48, and none of it could be placed by hand
 (it needs every leg sent within the same minute).
+
+## Baskets built from resting bids (weather)
+
+Code: `arblab/maker_baskets.py` (`python -m arblab.maker_baskets --pull` downloads the trade prints). Makers pay no fee
+on Kalshi's weather series, so a full set of six filled bids costs the sum of the bids and pays exactly $1.
+
+**Rule, fixed before any trade print was read:** rest one YES bid on each of the six buckets, either at 10:00 ET on
+the day, or at the first minute between 10:00 and 18:00 ET when the six bids cost $0.98 or less (`gap2c`). Bid at the
+best bid (`join`) or 1c above it (`improve`). A bucket with no bid gets a 1c bid; one already offered at 1c is bought
+as taker. Cancel what hasn't filled at 18:00 ET and hold the rest to settlement (`hold`), or, after each fill, buy the
+missing legs as taker if that locks under $1 (`complete`). **Fills are strict:** only a trade print where a seller hit
+the bids below our price (or at it, when ours was the only best bid). **Every event counts, finished or not.**
+
+| Start | Bid | Then | Events | Per event | 95% range | All six filled |
+|---|---|---|---|---|---|---|
+| 10:00 | join | hold | 335 | -10.3c | -12.7 to -7.9 | 41% |
+| 10:00 | improve | complete | 335 | -8.0c | -9.9 to -6.2 | 49% |
+| gap2c | join | hold | 342 (292 entered) | -7.5c | -10.0 to -5.1 | 34% |
+| gap2c | improve | hold | 342 (251 entered) | **-4.8c** (best of 8) | -6.8 to -2.8 | 38% |
+| gap2c | improve | complete | 342 (251 entered) | -4.9c | -6.9 to -3.0 | 60% |
+
+All 8 variants lose, in both months (first half Oct 28 - Nov 27, second half Nov 28 - Dec 27, each within about 1c of
+the other). In the best variant the 96 full baskets made +2.8c each, as designed; the 155 partial ones lost 12.4c each
+on average, and a third of them were missing the winning bucket, which costs most of the stake. That is adverse
+selection in its plainest form: sellers show up for the buckets that just became less likely, and the bucket that is
+going to win gets bought away from you. Minute data and trade prints settle this; seeing the queue ahead of each bid
+(a live order-book recording) could only make the fills worse, not better.
 
 ## What the research says, and why this is the expected answer
 
@@ -159,4 +185,5 @@ python -m arblab.linked_tests                 # every family; --fee-rate 0 shows
 python -m arblab.linked_tests --size 1000     # very large orders (fee per contract stops rounding up)
 python scripts/pull_poly_ladders.py --rescan  # Polymarket ladders, about 30 minutes
 python -m arblab.calendar_tests               # --stress for a 2c half spread
+python -m arblab.maker_baskets --pull         # weather trade prints (about 35 minutes), then the resting-bid baskets
 ```

@@ -114,3 +114,11 @@ class Calendar(unittest.TestCase):
         lad = self.ladder("no", "yes")
         lad[0]["rungs"][0]["history"] = [[0, 0.4]]
         self.assertEqual(ct.pairs(lad, 7, 0.0), [])
+
+
+class MakerBaskets(unittest.TestCase):
+    def test_day_window(self):
+        from arblab import maker_baskets as mb
+        a, b = mb.day_window("26DEC20")
+        self.assertEqual(b - a, 8 * 3600)
+        self.assertEqual(a % 86400, 15 * 3600)
