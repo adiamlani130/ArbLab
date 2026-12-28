@@ -24,16 +24,24 @@ class RateLimitedSession:
                 time.sleep(gap)
             self._last = time.monotonic()
 
-    def get_json(self, url: str, params: dict | None = None, tries: int = 6):
-        delay = 1.0
-        for attempt in range(tries):
+    def get_json(self, url: str, params: dict | None = None, tries: int = 12):
+        """GET with retries. A 429 that says when the bucket refills (Kalshi's x-ratelimit-reset) waits that long and
+        does not use up a try: other programs on the same address share the bucket."""
+        delay, attempt, waits = 1.0, 0, 0
+        while attempt < tries:
             self._wait()
             try:
                 r = self.s.get(url, params=params, timeout=self.timeout)
             except requests.RequestException:
-                time.sleep(delay); delay *= 2; continue
+                attempt += 1; time.sleep(delay); delay = min(delay * 2, 30); continue
+            if r.status_code == 429 and r.headers.get("x-ratelimit-reset") and waits < 500:
+                waits += 1
+                time.sleep(float(r.headers["x-ratelimit-reset"]) + 0.25)
+                if waits % 5 == 0:      # a kept-alive connection can stay throttled
+                    self.s.close(); self.s = requests.Session(); self.s.headers.update(_UA)
+                continue
             if r.status_code == 429 or r.status_code >= 500:
-                time.sleep(delay); delay = min(delay * 2, 30); continue
+                attempt += 1; time.sleep(delay); delay = min(delay * 2, 30); continue
             r.raise_for_status()
             return r.json()
         raise RuntimeError(f"GET failed after {tries} tries: {url} {params}")
