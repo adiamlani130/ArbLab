@@ -1,0 +1,90 @@
+Matched games (Kalshi/Polymarket US minute data joined to ESPN's book line):
+  nba     1246 of  1250  (dropped 0 with a different winner)
+  nhl     1323 of  1382  (dropped 0 with a different winner)
+  nfl      292 of   293  (dropped 0 with a different winner)
+  ncaaf    847 of  1607  (dropped 6 with a different winner)
+  ncaab   5225 of  5452  (dropped 0 with a different winner)
+
+Who forecast better at T-1 (Brier, lower is better; diff = book minus Kalshi, 95% bootstrap):
+  FIND  Oct-Dec 2026   all    n= 3840 Kalshi 0.1883 book 0.1882 diff -0.0000 [-0.0006,+0.0005]  |gap| 1.1c  weights K 0.83±0.38 book 0.19±0.41  | PolyUS n=3840 0.1883 vs K 0.1883
+  FIND  Oct-Dec 2026   nba    n=  524 Kalshi 0.2134 book 0.2135 diff +0.0000 [-0.0008,+0.0008]  |gap| 0.8c  weights K 1.69±2.14 book -0.75±2.22  | PolyUS n=524 0.2136 vs K 0.2134
+  FIND  Oct-Dec 2026   nhl    n=  592 Kalshi 0.2315 book 0.2316 diff +0.0001 [-0.0006,+0.0008]  |gap| 0.7c  weights K -0.09±2.56 book 1.39±2.67  | PolyUS n=592 0.2316 vs K 0.2315
+  FIND  Oct-Dec 2026   nfl    n=  179 Kalshi 0.2034 book 0.2034 diff -0.0001 [-0.0020,+0.0018]  |gap| 1.1c  weights K 0.40±2.18 book 0.72±2.26  | PolyUS n=179 0.2033 vs K 0.2034
+  FIND  Oct-Dec 2026   ncaaf  n=  585 Kalshi 0.1927 book 0.1923 diff -0.0004 [-0.0033,+0.0022]  |gap| 1.2c  weights K 0.29±0.53 book 0.71±0.56  | PolyUS n=585 0.1927 vs K 0.1927
+  FIND  Oct-Dec 2026   ncaab  n= 1960 Kalshi 0.1658 book 0.1658 diff +0.0000 [-0.0005,+0.0005]  |gap| 1.2c  weights K 1.81±0.76 book -0.87±0.81  | PolyUS n=1960 0.1657 vs K 0.1658
+  CONFIRM Jan-Sep 2026 all    n= 5031 Kalshi 0.1983 book 0.1984 diff +0.0001 [-0.0002,+0.0004]  |gap| 1.1c  weights K 0.57±0.46 book 0.48±0.50  | PolyUS n=5031 0.1982 vs K 0.1983
+  CONFIRM Jan-Sep 2026 nba    n=  722 Kalshi 0.1780 book 0.1788 diff +0.0007 [+0.0000,+0.0014]  |gap| 1.0c  weights K 1.88±1.90 book -0.71±2.00  | PolyUS n=722 0.1781 vs K 0.1780
+  CONFIRM Jan-Sep 2026 nhl    n=  731 Kalshi 0.2422 book 0.2424 diff +0.0003 [-0.0004,+0.0009]  |gap| 0.7c  weights K 2.66±2.09 book -1.82±2.11  | PolyUS n=731 0.2421 vs K 0.2422
+  CONFIRM Jan-Sep 2026 nfl    n=  113 Kalshi 0.2383 book 0.2367 diff -0.0016 [-0.0044,+0.0011]  |gap| 1.2c  weights K -2.10±2.83 book 2.89±2.95  | PolyUS n=113 0.2374 vs K 0.2383
+  CONFIRM Jan-Sep 2026 ncaaf  n=  258 Kalshi 0.1188 book 0.1195 diff +0.0007 [-0.0004,+0.0018]  |gap| 1.3c  weights K -0.27±1.70 book 1.65±1.86  | PolyUS n=258 0.1188 vs K 0.1188
+  CONFIRM Jan-Sep 2026 ncaab  n= 3207 Kalshi 0.1978 book 0.1977 diff -0.0001 [-0.0006,+0.0004]  |gap| 1.2c  weights K 0.37±0.53 book 0.65±0.57  | PolyUS n=3207 0.1977 vs K 0.1978
+
+FIND  Oct-Dec 2026: buy when all-in cost <= book fair - buffer, 10 contracts, hold to the result (30 variants, Holm)
+  venue    when  buf  bets   gap   net c  win%      p  holm
+  kalshi   T-1     0   863   1.0   -1.38  13.8  0.188  1.00
+  kalshi   T-1     1   305   2.1   -1.54   9.5  0.286  1.00
+  kalshi   T-1     2    52   5.4   -2.44  13.5  0.553  1.00
+  kalshi   T-1     3    13  15.1   +7.92  46.2  0.583  1.00
+  kalshi   T-1     5     8  22.3  +18.95  50.0  0.223  1.00
+  kalshi   T-5     0   869   1.0   -1.28  14.3  0.227  1.00
+  kalshi   T-5     1   296   2.1   -1.91   9.1  0.197  1.00
+  kalshi   T-5     2    51   5.5   -3.24  13.7  0.450  1.00
+  kalshi   T-5     3    14  14.3   +4.09  42.9  0.769  1.00
+  kalshi   T-5     5     8  22.3  +18.95  50.0  0.223  1.00
+  kalshi   T-15    0   909   0.9   -0.21  16.3  0.843  1.00
+  kalshi   T-15    1   314   1.9   -0.69  11.5  0.656  1.00
+  kalshi   T-15    2    50   4.8   -3.56  16.0  0.445  1.00
+  kalshi   T-15    3    13  12.2   +4.72  46.2  0.754  1.00
+  kalshi   T-15    5     8  17.6  +22.42  62.5  0.143  1.00
+  poly_us  T-1     0   876   1.1   -0.71  12.7  0.482  1.00
+  poly_us  T-1     1   301   2.3   -0.73   9.0  0.601  1.00
+  poly_us  T-1     2    60   5.8   -0.61  13.3  0.874  1.00
+  poly_us  T-1     3    17  14.8   +5.91  35.3  0.591  1.00
+  poly_us  T-1     5    10  22.4  +16.25  40.0  0.188  1.00
+  poly_us  T-5     0   877   1.1   -0.42  13.2  0.682  1.00
+  poly_us  T-5     1   290   2.3   -0.67   9.0  0.641  1.00
+  poly_us  T-5     2    60   5.8   -2.33  11.7  0.539  1.00
+  poly_us  T-5     3    17  14.8   +5.51  35.3  0.619  1.00
+  poly_us  T-5     5    10  22.5  +16.30  40.0  0.188  1.00
+  poly_us  T-15    0   916   1.1   -0.22  14.8  0.835  1.00
+  poly_us  T-15    1   317   2.2   -0.22  10.7  0.881  1.00
+  poly_us  T-15    2    62   5.7   -2.39  12.9  0.538  1.00
+  poly_us  T-15    3    17  14.9   +5.57  35.3  0.616  1.00
+  poly_us  T-15    5    11  20.9  +17.10  45.5  0.129  1.00
+
+CONFIRM Jan-Sep 2026: buy when all-in cost <= book fair - buffer, 10 contracts, hold to the result (30 variants, Holm)
+  venue    when  buf  bets   gap   net c  win%      p  holm
+  kalshi   T-1     0  1178   0.9   -1.55  20.4  0.151  1.00
+  kalshi   T-1     1   420   1.9   +0.54  16.7  0.744  1.00
+  kalshi   T-1     2   100   3.4   -0.71  18.0  0.823  1.00
+  kalshi   T-1     3    33   5.6   +1.67  27.3  0.808  1.00
+  kalshi   T-1     5    11   9.5  +11.56  45.5  0.379  1.00
+  kalshi   T-5     0  1202   0.9   -1.02  21.4  0.342  1.00
+  kalshi   T-5     1   444   1.8   +0.97  18.2  0.551  1.00
+  kalshi   T-5     2   103   3.4   -0.78  17.5  0.810  1.00
+  kalshi   T-5     3    32   5.6   +0.90  28.1  0.901  1.00
+  kalshi   T-5     5    11   9.1   +3.70  36.4  0.760  1.00
+  kalshi   T-15    0  1309   1.0   +0.60  24.8  0.577  1.00
+  kalshi   T-15    1   507   1.9   +1.41  21.3  0.378  1.00
+  kalshi   T-15    2   137   3.4   +4.33  29.9  0.188  1.00
+  kalshi   T-15    3    58   4.7   +7.69  39.7  0.167  1.00
+  kalshi   T-15    5    14   7.6   -1.89  35.7  0.868  1.00
+  poly_us  T-1     0   903   0.9   -1.41  19.0  0.235  1.00
+  poly_us  T-1     1   300   2.0   -2.56  13.7  0.144  1.00
+  poly_us  T-1     2    78   3.7   -0.31  17.9  0.938  1.00
+  poly_us  T-1     3    30   5.8   +2.72  26.7  0.713  1.00
+  poly_us  T-1     5     7  12.0  +10.64  42.9  0.491  1.00
+  poly_us  T-5     0   912   1.0   -1.00  20.0  0.409  1.00
+  poly_us  T-5     1   326   2.0   -1.15  16.3  0.519  1.00
+  poly_us  T-5     2    95   3.6   +0.14  21.1  0.969  1.00
+  poly_us  T-5     3    32   6.1   +7.76  34.4  0.283  1.00
+  poly_us  T-5     5    11  10.0  +10.42  45.5  0.429  1.00
+  poly_us  T-15    0  1055   1.0   -0.82  22.5  0.477  1.00
+  poly_us  T-15    1   400   2.0   +0.57  21.5  0.748  1.00
+  poly_us  T-15    2   121   3.4   +4.69  29.8  0.189  1.00
+  poly_us  T-15    3    48   4.9  +11.19  41.7  0.065  1.00
+  poly_us  T-15    5    12   8.0   -0.49  33.3  0.971  1.00
+
+Lag check (games where the book moved 5+ points open to close; gap = book close minus Kalshi mid, in the direction of the move):
+  FIND  Oct-Dec 2026   {'n': 735, 'gap_t60': 0.4070191516043246, 'gap_t1': 0.0063388794954810845, 'abs_t60': 1.3693654596983125, 'abs_t1': 1.011877288690698}
+  CONFIRM Jan-Sep 2026 {'n': 763, 'gap_t60': 0.9596600394126512, 'gap_t1': 0.052713774668221365, 'abs_t60': 1.7272619418080712, 'abs_t1': 1.0456629234981034}
