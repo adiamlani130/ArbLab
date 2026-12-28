@@ -36,9 +36,10 @@
  },
  "planning_fallacy_no": {
   "domain": "markets",
+  "reason": "decision changed when the future was scrambled (1 items)",
   "registered": 1798392265,
   "sha256": "4a1f14dea81a85ecd38053d95ef2c1cd382f1dfc1ba5e6421179e8f9849b80d1",
-  "status": "live",
+  "status": "disqualified",
   "title": "\"Will it happen by [date]?\" markets: buy NO about two weeks before the deadline"
  },
  "pregame_favorite_70_90": {

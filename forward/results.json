@@ -3,16 +3,16 @@
  "hypotheses": 8,
  "rows": [
   {
-   "bets": 1230,
+   "bets": 1253,
    "domain": "games",
    "id": "late_favorite_85_95",
-   "n": 1230,
-   "p": 0.9609,
+   "n": 1253,
+   "p": 0.9664,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.018,
+   "roi": -0.0186,
    "status": "live",
-   "t": -1.76,
+   "t": -1.83,
    "title": "Late in any game, buy the team priced 85-95c",
    "verdict": "failing"
   },
@@ -45,16 +45,16 @@
    "verdict": "too early"
   },
   {
-   "bets": 133,
+   "bets": 140,
    "domain": "games",
    "id": "nba_q4_price_60_80",
-   "n": 133,
-   "p": 0.9135,
+   "n": 140,
+   "p": 0.9064,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.0797,
+   "roi": -0.0753,
    "status": "live",
-   "t": -1.36,
+   "t": -1.32,
    "title": "NBA 4th quarter: buy the team priced 60-80c",
    "verdict": "failing"
   },
@@ -78,33 +78,33 @@
    "id": "planning_fallacy_no",
    "n": 0,
    "p": 1.0,
-   "reason": null,
+   "reason": "decision changed when the future was scrambled (1 items)",
    "registered": "2026-12-27",
    "roi": 0.0,
-   "status": "live",
+   "status": "disqualified",
    "t": 0.0,
    "title": "\"Will it happen by [date]?\" markets: buy NO about two weeks before the deadline",
-   "verdict": "too early"
+   "verdict": "disqualified"
   },
   {
-   "bets": 585,
+   "bets": 593,
    "domain": "games",
    "id": "pregame_favorite_70_90",
-   "n": 585,
-   "p": 0.9063,
+   "n": 593,
+   "p": 0.9112,
    "reason": null,
    "registered": "2026-11-26",
-   "roi": -0.0292,
+   "roi": -0.0296,
    "status": "live",
-   "t": -1.32,
+   "t": -1.35,
    "title": "Before the start, buy the favorite priced 70-90c",
    "verdict": "failing"
   },
   {
-   "bets": 0,
+   "bets": 1,
    "domain": "games",
    "id": "pregame_favorite_90_97",
-   "n": 0,
+   "n": 1,
    "p": 1.0,
    "reason": null,
    "registered": "2026-12-27",
@@ -115,5 +115,5 @@
    "verdict": "too early"
   }
  ],
- "updated": "2026-12-27 19:11 UTC"
+ "updated": "2026-12-28 23:22 UTC"
 }
