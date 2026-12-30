@@ -41,3 +41,5 @@
 {"item": "KXSPAINVOXCOUNT-26NOV29-AL55", "event": "KXSPAINVOXCOUNT-26NOV29", "t": 1795842000, "price": 37, "side": "no", "won": true, "pnl": 16.577}
 {"item": "KXSPAINPSOECOUNT-26NOV29-AL115", "event": "KXSPAINPSOECOUNT-26NOV29", "t": 1795842000, "price": 41, "side": "no", "won": false, "pnl": -10.42}
 {"item": "KXSPAINPPCOUNT-26NOV29-AL125", "event": "KXSPAINPPCOUNT-26NOV29", "t": 1795842000, "price": 35, "side": "no", "won": false, "pnl": -10.46}
+{"item": "KXBRJOBS-26DEC30-T0", "event": "KXBRJOBS-26DEC30", "t": 1798520400, "price": 37, "side": "no", "won": true, "pnl": 16.577}
+{"item": "KXTRUNEMP-26DEC30-T8.1", "event": "KXTRUNEMP-26DEC30", "t": 1798520400, "price": 45, "side": "no", "won": false, "pnl": -10.39}
