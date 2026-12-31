@@ -70,3 +70,20 @@ class FairPricesAverageZero(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Round2(unittest.TestCase):
+    def test_buy_fills_after_the_signal_and_respects_the_limit(self):
+        from arblab import swing_more as s2
+        a = w.Side("nba", "2026-01-15", 0, 1, 1, np.array([40., 50, 60]), np.array([42., 52, 62]), 0)
+        self.assertEqual(s2.buy(a, 0), None)                # next ask 52 > 42 + 3: no fill
+        a.ask[1] = 44
+        k, cost = s2.buy(a, 0)
+        self.assertEqual(k, 1)
+        self.assertAlmostEqual(cost, 44 + 2)                # 0.07 x .44 x .56 = 1.72c, rounded up to 2c
+
+    def test_empty_book_at_the_end_is_the_result(self):
+        from arblab import swing_more as s2
+        a = w.Side("nba", "2026-01-15", 0, 1, 1, np.array([90., 97, np.nan]), np.array([92., 99, np.nan]), 0)
+        self.assertEqual(s2.settle_fill(a)[-1], 100.0)
+        self.assertEqual(s2.bid_at(a, 2), 100.0)

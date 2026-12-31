@@ -197,3 +197,44 @@ Only something that makes one of the two legs cheaper than fair:
   UFC detected from trading, see LEAKAGE.md #1).
 - Polymarket US books exist only for data A, and are thin before games, which is why resting-order versions have
   only 43-51 games.
+
+# Round 2: other ways to trade swings (2026-12-31)
+
+Code: `arblab/swing_more.py` (`python -m arblab.swing_more`, about 40 seconds). Results: `results/swings/round2.json`.
+Each idea needed a reason someone is on the wrong side. Reasons and rules were written down before running
+(project files `research/swings/PREREGISTRATION-2.md`): **97 versions**, Holm across all of them. Same costs as
+above: Kalshi taker fee on a 1-contract order, bought at the ask of the minute *after* the signal.
+
+## Verdict
+
+**Nothing survives.** The best version made +1.7c (following a 10-0 NBA run and holding, p 0.21, Holm 1.0). Its
+neighbours, 8-0 and 12-0 runs, lose. Every version that clears Holm is a loss.
+
+| Test | Reason it might pay | Versions | Best | Typical |
+|---|---|---|---|---|
+| T1 Follow a big jump (8c/12c in one minute), hold or sell 10 min later | Slow resting orders get picked off, so moves finish late (NHL ran on +1.7c in round 1) | 16 | -2.1c | -2.4c to -5.4c |
+| T2 Buy a team the first time it crosses 80/85/90/95c in-game | Fans and lottery buyers overpay the trailing team (favourite-longshot bias) | 64 | +1.5c (163 games, p 0.38) | -0.5c to -2.5c |
+| T3 NBA scoring run of 8/10/12 unanswered points: fade it or follow it | Hot-hand fallacy: bettors over-react to streaks | 12 | +1.7c (p 0.21) | -1.6c to -6.2c |
+| T5 Live tennis: set-1 winner by price; first cross of 70c/75c | Thin in-play books (the copy-trading lead) | 5 | -1.1c | -1.6c to -3.0c |
+
+### What each test found
+
+- **The level-hit gap (T0) is just snapshots.** Read the same minute data every 2 or 5 minutes and the gap grows (hit
+  rate vs fair limit 0.92 at 1 minute, 0.90 at 2, 0.87 at 5). Real prices would reach the levels about as often as
+  fair prices allow if we could see every trade. Following moves (T1) loses 2c to 5c.
+- **In-game favourites are priced right (T2).** The first time a team crosses a price, it then wins this much more
+  often than the price says (before costs): 80c -0.05 points, 85c -0.15, 90c +0.14, 95c +0.42 (±0.2 to 0.3).
+  Buying costs 1.6c to 2.2c (half the spread plus the fee), so even the 95c case loses about 1.2c.
+- **NBA runs (T3):** the price already moves the right amount when a run happens. Fading a run loses 3c to 6c.
+  Selling 10 minutes later loses 4c to 5c in every version (two fees).
+- **Halftime (T4, NBA, 1,261 games):** spread 1.17c at halftime vs 1.27c in play, so no wider. The price moves 0.15c a
+  minute at halftime vs 1.8c in play, and drifts +0.02c on average across the break. Nothing to trade.
+- **Live tennis on Kalshi (T5):** set-1 winners at <70c -1.1c, 70-85c -2.9c, 85c+ -1.6c; first cross of 70c -2.6c,
+  75c -3.0c. The copy-trading wallet's edge looks like that trader's own skill (watching the match), not a soft
+  market that anyone could trade.
+
+### Dropped as already tested
+
+Same-game winner vs spread vs total lags (pmlab round 1 Dutch books; ArbLab PR 15 linked tests); stale prices after the
+final whistle (pmlab PR 9); hockey sweep after play-by-play (pmlab PR 12). Pulled goalie, star foul trouble and tennis
+break points need play-by-play we don't have here (NBA scoring only), so they are not tested.
