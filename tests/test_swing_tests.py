@@ -87,3 +87,19 @@ class Round2(unittest.TestCase):
         a = w.Side("nba", "2026-01-15", 0, 1, 1, np.array([90., 97, np.nan]), np.array([92., 99, np.nan]), 0)
         self.assertEqual(s2.settle_fill(a)[-1], 100.0)
         self.assertEqual(s2.bid_at(a, 2), 100.0)
+
+
+class Round3(unittest.TestCase):
+    def test_team_labels_match_espn(self):
+        from arblab import swing_moments as sm
+        e = dict(home="VGK", away="LAK", home_loc="Vegas", away_loc="Los Angeles", home_name="Vegas Golden Knights",
+                 away_name="Los Angeles Kings")
+        self.assertEqual(sm._side_of("VGK Golden Knights", e), "h")
+        self.assertEqual(sm._side_of("Los Angeles K", e), "a")
+        self.assertEqual(sm._side_of("Seattle", e), None)
+
+    def test_entry_waits_a_minute_after_the_play(self):
+        from arblab import swing_moments as sm
+        s = w.Side("nhl", "2026-01-15", 0, 1, 1, np.array([40.] * 10), np.array([42.] * 10), 0, t0=1000)
+        self.assertEqual(sm.index_after(s, 1000), 1)       # quote stamped 1060 is the first one 60 s after
+        self.assertEqual(sm.index_after(s, 1001), 2)

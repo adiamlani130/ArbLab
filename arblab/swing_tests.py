@@ -61,6 +61,8 @@ class Side:
     pbid: np.ndarray | None = None   # Polymarket US bid / ask for the same side (data A only)
     pask: np.ndarray | None = None
     other: "Side | None" = field(default=None, repr=False)
+    t0: int = 0               # unix time of sample 0 (sample i is at t0 + 60 * step * i)
+    team: str = ""            # this side's team name as Kalshi lists it
 
     @property
     def mid(self):
@@ -94,7 +96,8 @@ def load_a(leagues=A_LEAGUES) -> list[Side]:
                 bid[bad] = np.nan
                 ask[bad] = np.nan
                 won = int(g.won == s)
-                sides.append(Side(lg, g.date, gid, won, 1, bid[lo:], ask[lo:], 30, g.pb[s][lo:], g.pa[s][lo:]))
+                sides.append(Side(lg, g.date, gid, won, 1, bid[lo:], ask[lo:], 30, g.pb[s][lo:], g.pa[s][lo:],
+                                  t0=g.t0 + 60 * lo, team=g.name.split(" v ")[s]))
             sides[0].other, sides[1].other = sides[1], sides[0]
             out += sides
             gid += 1
@@ -141,8 +144,9 @@ def load_b(leagues=B_LEAGUES) -> list[Side]:
             else:
                 pB = (100 - pA[1], 100 - pA[0])
                 wonB = 1 - wonA
-            sa = Side(lg, date, gid, wonA, meta["step"], pA[0], pA[1], 1)
-            sb = Side(lg, date, gid, wonB, meta["step"], pB[0], pB[1], 1)
+            t0 = g("ts") - 60 * meta["step"]       # sample 0 is the pre-game quote, sample 1 the start
+            sa = Side(lg, date, gid, wonA, meta["step"], pA[0], pA[1], 1, t0=t0, team=g("A"))
+            sb = Side(lg, date, gid, wonB, meta["step"], pB[0], pB[1], 1, t0=t0, team=g("B"))
             sa.other, sb.other = sb, sa
             out += [sa, sb]
             gid += 1

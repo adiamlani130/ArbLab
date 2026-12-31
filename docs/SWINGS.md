@@ -238,3 +238,36 @@ neighbours, 8-0 and 12-0 runs, lose. Every version that clears Holm is a loss.
 Same-game winner vs spread vs total lags (pmlab round 1 Dutch books; ArbLab PR 15 linked tests); stale prices after the
 final whistle (pmlab PR 9); hockey sweep after play-by-play (pmlab PR 12). Pulled goalie, star foul trouble and tennis
 break points need play-by-play we don't have here (NBA scoring only), so they are not tested.
+
+# Round 3: specific game moments and esports (2026-12-31)
+
+Code: `scripts/pull_espn_pbp.py` (ESPN play-by-play with wallclock times; `data/pbp/`, git-ignored, ~290 MB) and
+`arblab/swing_moments.py` (`python -m arblab.swing_moments`). Results: `results/swings/round3.json`.
+Reasons and rules fixed before running (project files `research/swings/PREREGISTRATION-3.md`): 26 versions, Holm
+across them. Entry at the first Kalshi quote stamped 60+ seconds after the play, at the ask, 1-contract taker fee.
+Games matched to Kalshi by start time and team names, keeping only games where both sources agree on the winner:
+NHL 1,382, NFL 293, NBA 1,175 (minute books), MLB 1,845 (2-minute paths).
+
+## Verdict
+
+**Nothing pays.** Best: buying the defence when a team first reaches the red zone, held to the end, +1.3c
+(256 games, p 0.66; explore half -1.7c, confirm half +4.0c). That is noise. Every version that clears Holm is a loss.
+
+| Moment | Reason it might pay | Best version | Others |
+|---|---|---|---|
+| NHL last 3:00, trailing by 1 or 2 (goalie-pull window) | Fans overpay the comeback | Buy the trailer when down 2: -1.1c | -1.4c to -3.7c |
+| NHL first power play | Market under-reacts to a 2-minute advantage | Buy the penalised team: -0.2c | Buying the power-play team -5.1c |
+| NFL first turnover (quarters 1-3) | Over-reaction to dramatic events | Fade it, hold: -0.2c | -3.6c to -5.5c |
+| NFL first red-zone trip | People expect a touchdown; ~40% end without one | Buy the defence, hold: +1.3c (p 0.66) | -3.4c to -6.0c |
+| MLB 7th inning+, tying run in scoring position | Fans overpay the rally | Buy the trailer: -2.2c | Buy the leader -2.5c |
+| NBA star foul trouble (3 fouls in the first half, 4 in the 3rd) | Over-reaction to the star sitting | Buy the opponent, hold: -0.1c | -3.6c to -5.0c |
+
+Every "sell 10 minutes later" version loses 3.4c to 5.9c: two fees and two half-spreads on a price that hasn't moved
+wrong. The hold versions sit within about ±2c of zero before luck, which is what fair prices plus one fee look like.
+
+## Related markets in the same game
+
+Not re-tested here, because earlier work settled it: pmlab round 1 checked every winner / spread / total pair minute by
+minute during NBA (66) and NFL (26) games and found 8 minutes that cleared both fees, gone by the next minute; the
+daily arb scan has checked 47k winner/spread/total relations with 0 real locks; ArbLab PR 15 (linked markets, baskets,
+wording, calendars) made 6c in total after fees.
