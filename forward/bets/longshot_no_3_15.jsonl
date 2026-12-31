@@ -1,3 +1,13 @@
 {"item": "KXTRUNEMP-26DEC30-T8.6", "event": "KXTRUNEMP-26DEC30", "t": 1798520400, "price": 92, "side": "no", "won": false, "pnl": -10.06}
 {"item": "KXBRJOBS-26DEC30-T75000", "event": "KXBRJOBS-26DEC30", "t": 1798520400, "price": 95, "side": "no", "won": true, "pnl": 0.4863}
 {"item": "KXTRUNEMP-26DEC30-T8.7", "event": "KXTRUNEMP-26DEC30", "t": 1798520400, "price": 96, "side": "no", "won": false, "pnl": -10.03}
+{"item": "KXDIESELMON-26DEC31-T4.90", "event": "KXDIESELMON-26DEC31", "t": 1798606800, "price": 94, "side": "no", "won": true, "pnl": 0.5883}
+{"item": "KXAIPARETO-26DEC31-TENC", "event": "KXAIPARETO-26DEC31", "t": 1798606800, "price": 96, "side": "no", "won": true, "pnl": 0.3867}
+{"item": "KXUSDARSCCL-26DEC30-T1775", "event": "KXUSDARSCCL-26DEC30", "t": 1798520400, "price": 91, "side": "no", "won": true, "pnl": 0.919}
+{"item": "KXKRCPIYOY-26DEC30-T2.9", "event": "KXKRCPIYOY-26DEC30", "t": 1798520400, "price": 97, "side": "no", "won": true, "pnl": 0.2793}
+{"item": "KXKRCPIYOY-26DEC30-T2.8", "event": "KXKRCPIYOY-26DEC30", "t": 1798520400, "price": 92, "side": "no", "won": false, "pnl": -10.06}
+{"item": "KXMATHAI-26DEC31-GEMI", "event": "KXMATHAI-26DEC31", "t": 1798606800, "price": 96, "side": "no", "won": true, "pnl": 0.3867}
+{"item": "KXBESTLLM-26DEC31-GOOG", "event": "KXBESTLLM-26DEC31", "t": 1798606800, "price": 98, "side": "no", "won": true, "pnl": 0.1841}
+{"item": "KXAIPARETO-26DEC31-GOOG", "event": "KXAIPARETO-26DEC31", "t": 1798606800, "price": 98, "side": "no", "won": true, "pnl": 0.1841}
+{"item": "KXAAAGASEOYNJ-26DEC31-3.4000", "event": "KXAAAGASEOYNJ-26DEC31", "t": 1798606800, "price": 96, "side": "no", "won": true, "pnl": 0.3867}
+{"item": "KXLLMH2H-26DEC31ANTHGOOG-ANTH", "event": "KXLLMH2H-26DEC31ANTHGOOG", "t": 1798606800, "price": 98, "side": "no", "won": true, "pnl": 0.1841}
