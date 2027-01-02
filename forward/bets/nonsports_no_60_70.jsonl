@@ -47,3 +47,5 @@
 {"item": "KXAAAGASM-26DEC31-3.34", "event": "KXAAAGASM-26DEC31", "t": 1798606800, "price": 37, "side": "no", "won": true, "pnl": 16.577}
 {"item": "KXSATRADEBAL-26DEC31-T20.00", "event": "KXSATRADEBAL-26DEC31", "t": 1798606800, "price": 36, "side": "no", "won": true, "pnl": 17.3278}
 {"item": "KXCOPPERMON-26DEC3117-T5.39", "event": "KXCOPPERMON-26DEC3117", "t": 1798606800, "price": 34, "side": "no", "won": false, "pnl": -10.47}
+{"item": "KXVOTESPAIN-26NOV29VOX-17", "event": "KXVOTESPAIN-26NOV29VOX", "t": 1795842000, "price": 39, "side": "no", "won": true, "pnl": 15.211}
+{"item": "KXVOTESPAIN-26NOV29PP-30", "event": "KXVOTESPAIN-26NOV29PP", "t": 1795842000, "price": 36, "side": "no", "won": false, "pnl": -10.45}
